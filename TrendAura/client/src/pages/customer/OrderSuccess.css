@@ -1,0 +1,534 @@
+/* =========================================
+   ORDER SUCCESS PAGE
+========================================= */
+
+.order-success-page {
+  min-height: 100vh;
+  background: #f8fafc;
+  color: #10233f;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+
+/* =========================================
+   SUCCESS HERO
+========================================= */
+
+.success-hero {
+  text-align: center;
+  padding: 55px 20px 45px;
+  background: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.success-icon {
+  width: 72px;
+  height: 72px;
+
+  margin: 0 auto 20px;
+
+  border-radius: 50%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #eaf8f1;
+  color: #15965e;
+
+  font-size: 38px;
+  font-weight: bold;
+}
+
+.success-hero h1 {
+  margin: 0 0 10px;
+
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.success-hero p {
+  margin: 0 auto 18px;
+
+  color: #64748b;
+
+  font-size: 14px;
+}
+
+.order-number {
+  display: inline-block;
+
+  padding: 10px 18px;
+
+  background: #f1f5f9;
+
+  border-radius: 4px;
+
+  font-size: 13px;
+  color: #64748b;
+}
+
+.order-number strong {
+  color: #10233f;
+}
+
+
+/* =========================================
+   CONTAINER
+========================================= */
+
+.order-success-container {
+  width: 100%;
+  max-width: 1000px;
+
+  margin: 0 auto;
+
+  padding: 35px 20px 70px;
+
+  box-sizing: border-box;
+}
+
+
+/* =========================================
+   COMMON CARD
+========================================= */
+
+.order-info-card,
+.order-products-card,
+.success-summary-card,
+.delivery-card {
+  background: #ffffff;
+
+  border: 1px solid #e2e8f0;
+
+  margin-bottom: 20px;
+}
+
+
+/* =========================================
+   ORDER INFO
+========================================= */
+
+.order-info-card {
+  padding: 24px;
+}
+
+.order-info-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  padding-bottom: 18px;
+
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.order-info-header span {
+  font-size: 10px;
+
+  letter-spacing: 2px;
+
+  color: #64748b;
+}
+
+.order-info-header h2 {
+  margin: 7px 0 0;
+
+  font-size: 21px;
+}
+
+.order-info-header svg {
+  font-size: 26px;
+  color: #15965e;
+}
+
+
+.order-info-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, 1fr);
+
+  gap: 20px;
+
+  padding-top: 20px;
+}
+
+.order-info-item span {
+  display: block;
+
+  margin-bottom: 7px;
+
+  color: #64748b;
+
+  font-size: 11px;
+}
+
+.order-info-item strong {
+  font-size: 13px;
+}
+
+.free {
+  color: #15965e !important;
+}
+
+
+/* =========================================
+   PRODUCTS
+========================================= */
+
+.order-products-card {
+  padding: 24px;
+}
+
+.order-card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 15px;
+}
+
+.order-card-title h2 {
+  margin: 0;
+
+  font-size: 19px;
+}
+
+.order-card-title span {
+  font-size: 12px;
+  color: #64748b;
+}
+
+
+.success-product {
+  display: flex;
+  align-items: center;
+
+  min-height: 110px;
+
+  padding: 14px 0;
+
+  border-top: 1px solid #edf0f3;
+}
+
+.success-product-image {
+  width: 90px;
+  height: 100px;
+
+  flex-shrink: 0;
+
+  overflow: hidden;
+
+  background: #f3f4f6;
+}
+
+.success-product-image img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+}
+
+.success-product-details {
+  flex: 1;
+
+  padding-left: 18px;
+}
+
+.success-product-details span {
+  display: block;
+
+  margin-bottom: 5px;
+
+  font-size: 9px;
+
+  text-transform: uppercase;
+
+  letter-spacing: 1px;
+
+  color: #64748b;
+}
+
+.success-product-details h3 {
+  margin: 0 0 8px;
+
+  font-size: 14px;
+
+  color: #10233f;
+}
+
+.success-product-details p {
+  margin: 0;
+
+  font-size: 11px;
+
+  color: #64748b;
+}
+
+.success-product-price {
+  font-size: 14px;
+
+  min-width: 120px;
+
+  text-align: right;
+}
+
+
+/* =========================================
+   SUMMARY
+========================================= */
+
+.success-summary-card {
+  max-width: 480px;
+
+  margin-left: auto;
+
+  padding: 24px;
+}
+
+.success-summary-card h2 {
+  margin: 0 0 20px;
+
+  font-size: 19px;
+}
+
+.success-summary-row {
+  display: flex;
+
+  justify-content: space-between;
+
+  margin-bottom: 13px;
+
+  font-size: 13px;
+
+  color: #64748b;
+}
+
+.success-summary-row span:last-child,
+.success-summary-row strong {
+  color: #10233f;
+}
+
+.success-summary-row.discount {
+  color: #e25b3f;
+}
+
+.success-summary-row.discount strong {
+  color: #e25b3f;
+}
+
+.success-summary-card hr {
+  border: none;
+
+  border-top: 1px solid #e5e7eb;
+
+  margin: 18px 0;
+}
+
+.success-total {
+  display: flex;
+
+  align-items: center;
+  justify-content: space-between;
+}
+
+.success-total span {
+  font-weight: 600;
+}
+
+.success-total strong {
+  font-size: 20px;
+}
+
+
+/* =========================================
+   DELIVERY
+========================================= */
+
+.delivery-card {
+  display: flex;
+  align-items: center;
+
+  gap: 16px;
+
+  padding: 20px;
+
+  background: #f0faf6;
+
+  border-color: #d6eee3;
+}
+
+.delivery-icon {
+  width: 48px;
+  height: 48px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #ffffff;
+
+  color: #15965e;
+
+  font-size: 23px;
+}
+
+.delivery-card h3 {
+  margin: 0 0 5px;
+
+  font-size: 14px;
+}
+
+.delivery-card p {
+  margin: 0;
+
+  color: #64748b;
+
+  font-size: 11px;
+}
+
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.success-buttons {
+  display: flex;
+
+  justify-content: center;
+
+  gap: 12px;
+
+  margin-top: 28px;
+}
+
+.success-buttons a {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-width: 190px;
+
+  padding: 13px 20px;
+
+  text-decoration: none;
+
+  font-size: 11px;
+
+  font-weight: 700;
+
+  letter-spacing: 0.4px;
+}
+
+.continue-shopping-btn {
+  background: #10233f;
+  color: #ffffff;
+}
+
+.view-products-btn {
+  border: 1px solid #10233f;
+
+  color: #10233f;
+
+  background: #ffffff;
+}
+
+
+/* =========================================
+   NO ORDER
+========================================= */
+
+.order-not-found {
+  min-height: 70vh;
+
+  display: flex;
+
+  flex-direction: column;
+
+  align-items: center;
+
+  justify-content: center;
+}
+
+.order-not-found h2 {
+  margin-bottom: 20px;
+}
+
+.order-not-found a {
+  padding: 12px 20px;
+
+  background: #10233f;
+
+  color: white;
+
+  text-decoration: none;
+
+  font-size: 12px;
+}
+
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 700px) {
+
+  .success-hero {
+    padding: 40px 15px;
+  }
+
+  .success-hero h1 {
+    font-size: 25px;
+  }
+
+  .order-success-container {
+    padding: 20px 12px 50px;
+  }
+
+  .order-info-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .success-product {
+    align-items: flex-start;
+  }
+
+  .success-product-image {
+    width: 75px;
+    height: 85px;
+  }
+
+  .success-product-details {
+    padding-left: 12px;
+  }
+
+  .success-product-details h3 {
+    font-size: 12px;
+  }
+
+  .success-product-price {
+    min-width: auto;
+    font-size: 12px;
+  }
+
+  .success-summary-card {
+    max-width: none;
+  }
+
+  .success-buttons {
+    flex-direction: column;
+  }
+
+  .success-buttons a {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}

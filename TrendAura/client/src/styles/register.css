@@ -1,0 +1,247 @@
+/* ===========================
+   REGISTER PAGE
+=========================== */
+
+.register-page{
+    min-height:100vh;
+    display:flex;
+    background:linear-gradient(135deg,#faf7f2,#f2efe8);
+}
+
+/* ===========================
+   LEFT
+=========================== */
+
+.register-left{
+    flex:1.1;
+    overflow:hidden;
+    position:relative;
+}
+
+.register-left img{
+    width:100%;
+    height:100vh;
+    object-fit:cover;
+    animation:zoomImage 8s ease-in-out infinite alternate;
+}
+
+@keyframes zoomImage{
+    from{transform:scale(1);}
+    to{transform:scale(1.08);}
+}
+
+/* ===========================
+   RIGHT
+=========================== */
+
+.register-right{
+    flex:.9;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:50px;
+    background:#fff;
+}
+
+/* ===========================
+   CARD
+=========================== */
+
+.register-card{
+    width:100%;
+    max-width:470px;
+    background:rgba(255,255,255,.75);
+    backdrop-filter:blur(18px);
+    -webkit-backdrop-filter:blur(18px);
+    border:1px solid rgba(255,255,255,.5);
+    border-radius:24px;
+    padding:45px;
+    box-shadow:0 20px 60px rgba(0,0,0,.08);
+    animation:fadeUp .7s ease;
+}
+
+@keyframes fadeUp{
+    from{
+        opacity:0;
+        transform:translateY(35px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+/* ===========================
+   LOGO
+=========================== */
+
+.register-logo{
+    width:170px;
+    display:block;
+    margin:auto;
+    margin-bottom:25px;
+}
+
+.register-card h2{
+    text-align:center;
+    font-size:34px;
+    color:#111827;
+    margin-bottom:10px;
+}
+
+.register-card p{
+    text-align:center;
+    color:#777;
+    margin-bottom:35px;
+}
+
+/* ===========================
+   FORM
+=========================== */
+
+.register-card form{
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+}
+
+.input-group{
+    height:58px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:0 18px;
+    border:1px solid #ddd;
+    border-radius:14px;
+    background:#fafafa;
+    transition:.35s;
+}
+
+.input-group:hover{
+    border-color:#d4a017;
+}
+
+.input-group:focus-within{
+    border-color:#d4a017;
+    box-shadow:0 0 0 4px rgba(212,160,23,.15);
+}
+
+.input-group input{
+    flex:1;
+    border:none;
+    outline:none;
+    background:none;
+    font-size:15px;
+}
+
+.eye-btn{
+    background:none;
+    border:none;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+}
+
+/* ===========================
+   BUTTON
+=========================== */
+
+.register-btn{
+    height:58px;
+    border:none;
+    border-radius:14px;
+    background:#d4a017;
+    color:#fff;
+    font-size:17px;
+    font-weight:700;
+    cursor:pointer;
+    transition:.35s;
+}
+
+.register-btn:hover{
+    background:#b98b0d;
+    transform:translateY(-3px);
+    box-shadow:0 12px 28px rgba(212,160,23,.35);
+}
+
+/* ===========================
+   FOOTER
+=========================== */
+
+.register-footer{
+    text-align:center;
+    margin-top:28px;
+    color:#666;
+}
+
+.register-footer a{
+    margin-left:6px;
+    color:#d4a017;
+    font-weight:700;
+}
+
+.register-footer a:hover{
+    color:#111827;
+}
+
+/* ===========================
+   RESPONSIVE
+=========================== */
+
+@media(max-width:992px){
+
+.register-page{
+    flex-direction:column;
+}
+
+.register-left{
+    height:320px;
+}
+
+.register-left img{
+    height:320px;
+}
+
+}
+
+@media(max-width:768px){
+
+.register-left{
+    display:none;
+}
+
+.register-right{
+    padding:20px;
+}
+
+.register-card{
+    padding:30px 22px;
+    border-radius:18px;
+}
+
+.register-logo{
+    width:140px;
+}
+
+.register-card h2{
+    font-size:28px;
+}
+
+}
+
+.password-strength{
+    margin-top:-10px;
+    margin-bottom:10px;
+}
+
+.weak{
+    color:red;
+}
+
+.medium{
+    color:orange;
+}
+
+.strong{
+    color:green;
+}

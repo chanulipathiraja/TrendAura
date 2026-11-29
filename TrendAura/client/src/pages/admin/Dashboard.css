@@ -1,0 +1,1014 @@
+/* =====================================================
+   TREND AURA - ADMIN DASHBOARD
+   Professional Responsive Design
+===================================================== */
+
+.admin-dashboard {
+  width: 100%;
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 36px 40px 60px;
+  background: #f5f7fb;
+  color: #0d2344;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.admin-header {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto 28px;
+
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.admin-header > div span {
+  display: block;
+  margin-bottom: 7px;
+
+  color: #eab308;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.admin-header h1 {
+  margin: 0;
+
+  color: #0d2344;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* =====================================================
+   REFRESH BUTTON
+===================================================== */
+
+.refresh-btn {
+  min-width: 105px;
+  height: 42px;
+
+  padding: 0 18px;
+
+  border: 1px solid #d8dee8;
+  border-radius: 8px;
+
+  background: #ffffff;
+  color: #0d2344;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+
+  transition: all 0.2s ease;
+}
+
+.refresh-btn:hover {
+  border-color: #eab308;
+  background: #fffdf2;
+  transform: translateY(-1px);
+}
+
+/* =====================================================
+   STATS
+===================================================== */
+
+.admin-stats {
+  width: 100%;
+  max-width: 1400px;
+
+  margin: 0 auto 22px;
+
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+/* =====================================================
+   STAT CARD
+===================================================== */
+
+.stat-card {
+  min-width: 0;
+  min-height: 105px;
+
+  padding: 20px;
+
+  box-sizing: border-box;
+
+  background: #ffffff;
+
+  border: 1px solid #dfe5ee;
+  border-radius: 10px;
+
+  display: flex;
+  align-items: center;
+  gap: 15px;
+
+  box-shadow: 0 2px 8px rgba(13, 35, 68, 0.04);
+
+  transition: all 0.2s ease;
+}
+
+.stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(13, 35, 68, 0.08);
+}
+
+/* =====================================================
+   STAT ICON
+===================================================== */
+
+.stat-icon {
+  width: 50px;
+  height: 50px;
+
+  flex-shrink: 0;
+
+  border-radius: 10px;
+
+  background: #fff7d6;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 23px;
+}
+
+/* =====================================================
+   STAT TEXT
+===================================================== */
+
+.stat-card span {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: #718096;
+
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.stat-card h2 {
+  margin: 0;
+
+  color: #0d2344;
+
+  font-size: 25px;
+  font-weight: 700;
+}
+
+/* =====================================================
+   SALES CARD
+===================================================== */
+
+.sales-card {
+  width: 100%;
+  max-width: 1400px;
+
+  min-height: 125px;
+
+  margin: 0 auto 24px;
+  padding: 25px 28px;
+
+  box-sizing: border-box;
+
+  border-radius: 10px;
+
+  background: #0d2344;
+  color: #ffffff;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  box-shadow: 0 5px 16px rgba(13, 35, 68, 0.12);
+}
+
+.sales-card span {
+  display: block;
+
+  margin-bottom: 7px;
+
+  color: #dbe4f0;
+
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.sales-card h2 {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-size: 29px;
+  font-weight: 700;
+}
+
+.sales-icon {
+  width: 55px;
+  height: 55px;
+
+  border-radius: 12px;
+
+  background: rgba(255, 255, 255, 0.1);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 25px;
+}
+
+/* =====================================================
+   GRID
+===================================================== */
+
+.admin-grid {
+  width: 100%;
+  max-width: 1400px;
+
+  margin: 0 auto 24px;
+
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+
+  align-items: stretch;
+}
+
+/* =====================================================
+   PANEL
+===================================================== */
+
+.admin-panel {
+  min-width: 0;
+
+  background: #ffffff;
+
+  border: 1px solid #dfe5ee;
+  border-radius: 10px;
+
+  padding: 22px;
+
+  box-sizing: border-box;
+
+  box-shadow: 0 2px 8px rgba(13, 35, 68, 0.04);
+}
+
+.full-panel {
+  width: 100%;
+  max-width: 1400px;
+
+  margin: 0 auto 24px;
+}
+
+/* =====================================================
+   PANEL HEADER
+===================================================== */
+
+.panel-header {
+  width: 100%;
+
+  margin-bottom: 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 15px;
+}
+
+.panel-header > div {
+  min-width: 0;
+}
+
+.panel-header h2 {
+  margin: 0 0 5px;
+
+  color: #0d2344;
+
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.panel-header span {
+  color: #718096;
+
+  font-size: 11px;
+}
+
+/* =====================================================
+   PANEL HEADER BUTTON
+===================================================== */
+
+.panel-header button {
+  height: 34px;
+
+  padding: 0 13px;
+
+  border: 1px solid #dbe2eb;
+  border-radius: 7px;
+
+  background: #ffffff;
+  color: #0d2344;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  white-space: nowrap;
+
+  transition: 0.2s ease;
+}
+
+.panel-header button:hover {
+  background: #f8fafc;
+  border-color: #c7d0dc;
+}
+
+/* =====================================================
+   EMPTY
+===================================================== */
+
+.empty {
+  min-height: 90px;
+
+  margin: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #8a96a8;
+
+  font-size: 13px;
+}
+
+/* =====================================================
+   USER LIST
+===================================================== */
+
+.user-list {
+  width: 100%;
+}
+
+.user-row {
+  width: 100%;
+  min-height: 62px;
+
+  box-sizing: border-box;
+
+  padding: 10px 0;
+
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  border-bottom: 1px solid #edf0f4;
+}
+
+.user-row:last-child {
+  border-bottom: none;
+}
+
+.avatar {
+  width: 38px;
+  height: 38px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: #0d2344;
+  color: #ffffff;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.user-row > div:nth-child(2) {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  flex: 1;
+}
+
+.user-row strong {
+  color: #0d2344;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-row small {
+  margin-top: 3px;
+
+  color: #718096;
+
+  font-size: 10px;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.user-row > span {
+  flex-shrink: 0;
+
+  padding: 5px 9px;
+
+  border-radius: 20px;
+
+  background: #f0f4f9;
+  color: #526174;
+
+  font-size: 9px;
+  font-weight: 600;
+
+  text-transform: capitalize;
+}
+
+/* =====================================================
+   MINI PRODUCTS
+===================================================== */
+
+.mini-products {
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.mini-product {
+  width: 100%;
+  min-height: 65px;
+
+  padding: 9px 0;
+
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  border-bottom: 1px solid #edf0f4;
+}
+
+.mini-product:last-child {
+  border-bottom: none;
+}
+
+.mini-product img,
+.mini-product-placeholder {
+  width: 48px;
+  height: 48px;
+
+  flex-shrink: 0;
+
+  border-radius: 7px;
+
+  object-fit: cover;
+
+  border: 1px solid #edf0f4;
+
+  background: #f8fafc;
+}
+
+.mini-product-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 19px;
+}
+
+.mini-product > div:last-child {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 4px;
+}
+
+.mini-product strong {
+  color: #0d2344;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-product span {
+  color: #eab308;
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* =====================================================
+   TABLE WRAPPER
+===================================================== */
+
+.table-wrapper {
+  width: 100%;
+
+  overflow-x: auto;
+
+  border: 1px solid #edf0f4;
+  border-radius: 8px;
+}
+
+/* =====================================================
+   TABLE
+===================================================== */
+
+.table-wrapper table {
+  width: 100%;
+
+  min-width: 650px;
+
+  border-collapse: collapse;
+}
+
+.table-wrapper th {
+  padding: 13px 14px;
+
+  background: #f8fafc;
+
+  color: #526174;
+
+  border-bottom: 1px solid #e5eaf0;
+
+  font-size: 10px;
+  font-weight: 700;
+
+  text-align: left;
+
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.table-wrapper td {
+  padding: 14px;
+
+  color: #334155;
+
+  border-bottom: 1px solid #edf0f4;
+
+  font-size: 11px;
+
+  text-align: left;
+
+  vertical-align: middle;
+}
+
+.table-wrapper tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table-wrapper tbody tr:hover {
+  background: #fafbfd;
+}
+
+.table-wrapper td strong {
+  color: #0d2344;
+
+  font-weight: 600;
+}
+
+/* =====================================================
+   STATUS BADGE
+===================================================== */
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 5px 10px;
+
+  border-radius: 20px;
+
+  background: #fff7d6;
+  color: #9a7000;
+
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* =====================================================
+   ROLE BADGE
+===================================================== */
+
+.role-badge {
+  display: inline-flex;
+
+  padding: 5px 10px;
+
+  border-radius: 20px;
+
+  background: #eef3ff;
+  color: #3854a4;
+
+  font-size: 10px;
+  font-weight: 600;
+
+  text-transform: capitalize;
+}
+
+/* =====================================================
+   DANGER BUTTON
+===================================================== */
+
+.danger-btn {
+  height: 34px;
+
+  padding: 0 13px;
+
+  border: 1px solid #fecaca;
+  border-radius: 7px;
+
+  background: #fff5f5;
+  color: #dc2626;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.danger-btn:hover {
+  background: #fee2e2;
+}
+
+/* =====================================================
+   EMPTY LARGE
+===================================================== */
+
+.empty-large {
+  min-height: 180px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  text-align: center;
+
+  color: #718096;
+}
+
+.empty-large > div {
+  margin-bottom: 8px;
+
+  font-size: 32px;
+}
+
+.empty-large h3 {
+  margin: 0 0 5px;
+
+  color: #0d2344;
+
+  font-size: 16px;
+}
+
+.empty-large p {
+  margin: 0;
+
+  font-size: 12px;
+}
+
+/* =====================================================
+   PRODUCT LIST
+===================================================== */
+
+.admin-product-list {
+  width: 100%;
+
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-product-row {
+  width: 100%;
+  min-height: 80px;
+
+  padding: 12px 0;
+
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+
+  gap: 15px;
+
+  border-bottom: 1px solid #edf0f4;
+}
+
+.admin-product-row:last-child {
+  border-bottom: none;
+}
+
+.admin-product-row img {
+  width: 62px;
+  height: 62px;
+
+  flex-shrink: 0;
+
+  border-radius: 8px;
+
+  object-fit: cover;
+
+  border: 1px solid #edf0f4;
+}
+
+.product-data {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+}
+
+.product-data > span {
+  color: #8a96a8;
+
+  font-size: 10px;
+
+  text-transform: capitalize;
+}
+
+.product-data h3 {
+  margin: 0;
+
+  color: #0d2344;
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.product-data strong {
+  color: #eab308;
+
+  font-size: 12px;
+}
+
+/* =====================================================
+   PRODUCT MANAGEMENT
+===================================================== */
+
+.product-management {
+  width: 100%;
+
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.management-box {
+  min-width: 0;
+
+  padding: 20px 15px;
+
+  border: 1px solid #e1e6ed;
+  border-radius: 9px;
+
+  background: #ffffff;
+
+  text-align: center;
+
+  transition: 0.2s ease;
+}
+
+.management-box:hover {
+  border-color: #eab308;
+
+  transform: translateY(-2px);
+
+  box-shadow: 0 5px 15px rgba(13, 35, 68, 0.07);
+}
+
+.management-box > span {
+  display: block;
+
+  margin-bottom: 10px;
+
+  font-size: 28px;
+}
+
+.management-box h3 {
+  margin: 0 0 5px;
+
+  color: #0d2344;
+
+  font-size: 14px;
+}
+
+.management-box p {
+  margin: 0 0 12px;
+
+  color: #718096;
+
+  font-size: 10px;
+
+  line-height: 1.5;
+}
+
+.management-box a {
+  color: #eab308;
+
+  font-size: 10px;
+  font-weight: 700;
+
+  text-decoration: none;
+}
+
+.management-box a:hover {
+  text-decoration: underline;
+}
+
+/* =====================================================
+   RESPONSIVE - 1200px
+===================================================== */
+
+@media (max-width: 1200px) {
+
+  .admin-dashboard {
+    padding: 30px 28px 50px;
+  }
+
+  .admin-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .product-management {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+}
+
+/* =====================================================
+   RESPONSIVE - 900px
+===================================================== */
+
+@media (max-width: 900px) {
+
+  .admin-dashboard {
+    padding: 25px 22px 45px;
+  }
+
+  .admin-header {
+    margin-bottom: 22px;
+  }
+
+  .admin-header h1 {
+    font-size: 27px;
+  }
+
+  .admin-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .product-management {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+/* =====================================================
+   RESPONSIVE - 600px
+===================================================== */
+
+@media (max-width: 600px) {
+
+  .admin-dashboard {
+    padding: 20px 15px 40px;
+  }
+
+  .admin-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-header h1 {
+    font-size: 24px;
+  }
+
+  .refresh-btn {
+    width: 100%;
+  }
+
+  .admin-stats {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .stat-card {
+    min-height: 90px;
+  }
+
+  .sales-card {
+    min-height: 105px;
+    padding: 20px;
+  }
+
+  .sales-card h2 {
+    font-size: 24px;
+  }
+
+  .sales-icon {
+    width: 45px;
+    height: 45px;
+  }
+
+  .admin-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .admin-panel {
+    padding: 17px;
+  }
+
+  .panel-header {
+    align-items: flex-start;
+  }
+
+  .user-row > span {
+    display: none;
+  }
+
+  .product-management {
+    grid-template-columns: 1fr;
+  }
+
+}
+
+/* =====================================================
+   VERY SMALL SCREENS
+===================================================== */
+
+@media (max-width: 400px) {
+
+  .admin-dashboard {
+    padding: 16px 12px 35px;
+  }
+
+  .admin-header h1 {
+    font-size: 22px;
+  }
+
+  .stat-card {
+    padding: 15px;
+  }
+
+  .stat-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .stat-card h2 {
+    font-size: 22px;
+  }
+
+}

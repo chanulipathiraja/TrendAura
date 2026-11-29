@@ -1,0 +1,320 @@
+.category-page {
+  background: #faf9f6;
+  min-height: 100vh;
+}
+
+/* =========================
+   HERO
+========================= */
+
+.category-hero {
+  min-height: 470px;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+}
+
+.category-overlay {
+  min-height: 470px;
+
+  display: flex;
+  align-items: center;
+
+  background:
+    linear-gradient(
+      90deg,
+      rgba(10, 15, 25, 0.82) 0%,
+      rgba(10, 15, 25, 0.55) 45%,
+      rgba(10, 15, 25, 0.05) 100%
+    );
+}
+
+.category-hero-content {
+  width: 1200px;
+  max-width: 90%;
+  margin: auto;
+  color: white;
+}
+
+.category-hero-content span {
+  display: inline-block;
+
+  background: #d4a017;
+  color: white;
+
+  padding: 9px 18px;
+
+  border-radius: 30px;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  letter-spacing: 1px;
+
+  margin-bottom: 20px;
+}
+
+.category-hero-content h1 {
+  font-size: 64px;
+  margin: 0 0 15px;
+
+  font-weight: 800;
+
+  letter-spacing: -2px;
+}
+
+.category-hero-content p {
+  max-width: 550px;
+
+  font-size: 18px;
+  line-height: 1.7;
+
+  margin-bottom: 30px;
+
+  color: #f4f4f4;
+}
+
+.category-btn {
+  display: inline-block;
+
+  padding: 14px 28px;
+
+  background: #d4a017;
+  color: white;
+
+  text-decoration: none;
+
+  border-radius: 8px;
+
+  font-weight: 700;
+
+  transition: 0.3s;
+}
+
+.category-btn:hover {
+  background: #b8860b;
+  transform: translateY(-3px);
+}
+
+/* =========================
+   PRODUCTS
+========================= */
+
+.category-products {
+  max-width: 1200px;
+
+  margin: auto;
+
+  padding: 75px 20px;
+}
+
+.category-heading {
+  text-align: center;
+
+  margin-bottom: 45px;
+}
+
+.category-heading span {
+  color: #d4a017;
+
+  font-size: 13px;
+
+  font-weight: 800;
+
+  letter-spacing: 2px;
+}
+
+.category-heading h2 {
+  font-size: 38px;
+
+  margin: 10px 0;
+
+  color: #111827;
+}
+
+.category-heading p {
+  color: #6b7280;
+}
+
+/* =========================
+   GRID
+========================= */
+
+.category-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, 1fr);
+
+  gap: 25px;
+}
+
+.category-card {
+  background: white;
+
+  border-radius: 14px;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 8px 30px rgba(0, 0, 0, 0.06);
+
+  transition: 0.3s;
+}
+
+.category-card:hover {
+  transform: translateY(-8px);
+
+  box-shadow:
+    0 15px 40px rgba(0, 0, 0, 0.12);
+}
+
+/* IMAGE */
+
+.category-image {
+  height: 330px;
+
+  position: relative;
+
+  overflow: hidden;
+
+  background: #f3f3f3;
+}
+
+.category-image img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+
+  transition: 0.5s;
+}
+
+.category-card:hover
+.category-image img {
+  transform: scale(1.07);
+}
+
+.category-badge {
+  position: absolute;
+
+  top: 15px;
+  left: 15px;
+
+  background: #d4a017;
+  color: white;
+
+  padding: 6px 12px;
+
+  border-radius: 20px;
+
+  font-size: 11px;
+
+  font-weight: 700;
+}
+
+/* INFO */
+
+.category-info {
+  padding: 20px;
+}
+
+.category-info p {
+  margin: 0 0 6px;
+
+  font-size: 12px;
+
+  color: #d4a017;
+
+  font-weight: 700;
+
+  text-transform: uppercase;
+}
+
+.category-info h3 {
+  margin: 0 0 18px;
+
+  color: #111827;
+
+  font-size: 17px;
+}
+
+.product-bottom {
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+}
+
+.product-bottom strong {
+  font-size: 18px;
+
+  color: #111827;
+}
+
+.view-btn {
+  text-decoration: none;
+
+  background: #111827;
+
+  color: white;
+
+  padding: 8px 16px;
+
+  border-radius: 6px;
+
+  font-size: 13px;
+
+  transition: 0.3s;
+}
+
+.view-btn:hover {
+  background: #d4a017;
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 1000px) {
+
+  .category-grid {
+    grid-template-columns:
+      repeat(2, 1fr);
+  }
+
+  .category-hero-content h1 {
+    font-size: 48px;
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  .category-hero,
+  .category-overlay {
+    min-height: 420px;
+  }
+
+  .category-hero-content h1 {
+    font-size: 38px;
+  }
+
+  .category-hero-content p {
+    font-size: 15px;
+  }
+
+  .category-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .category-image {
+    height: 380px;
+  }
+
+  .category-heading h2 {
+    font-size: 30px;
+  }
+
+}

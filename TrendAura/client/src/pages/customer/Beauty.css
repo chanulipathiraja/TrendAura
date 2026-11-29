@@ -1,0 +1,498 @@
+/* =========================================
+   BEAUTY PAGE
+========================================= */
+
+.beauty-page {
+  width: 100%;
+  min-height: 100vh;
+  background: #ffffff;
+  color: #111827;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.beauty-container {
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 0 20px;
+  box-sizing: border-box;
+}
+
+/* =========================================
+   HERO
+========================================= */
+
+.beauty-hero {
+  background: #f8f7f5;
+  border-bottom: 1px solid #e5e5e5;
+  padding: 45px 0 40px;
+}
+
+.beauty-hero span {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: #6b7280;
+  margin-bottom: 10px;
+}
+
+.beauty-hero h1 {
+  margin: 0;
+  font-size: 34px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: #17233b;
+}
+
+.beauty-hero p {
+  margin: 10px 0 0;
+  max-width: 650px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #52627a;
+}
+
+/* =========================================
+   PRODUCTS SECTION
+========================================= */
+
+.beauty-products-section {
+  padding: 45px 0 70px;
+  background: #ffffff;
+}
+
+/* =========================================
+   SECTION HEADER
+========================================= */
+
+.beauty-section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.beauty-section-header > div > span {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: #8a8f98;
+  margin-bottom: 7px;
+}
+
+.beauty-section-header h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 700;
+  color: #101828;
+}
+
+/* =========================================
+   SORT
+========================================= */
+
+.beauty-section-header select {
+  width: 155px;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #d8d8d8;
+  border-radius: 3px;
+  background: #ffffff;
+  color: #222222;
+  font-size: 13px;
+  cursor: pointer;
+  outline: none;
+}
+
+.beauty-section-header select:hover,
+.beauty-section-header select:focus {
+  border-color: #111827;
+}
+
+/* =========================================
+   CART COUNT
+========================================= */
+
+.beauty-cart-count {
+  margin-bottom: 28px;
+  padding: 13px 18px;
+  background: #f8f7f4;
+  border: 1px solid #eeeeee;
+  color: #10233f;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* =========================================
+   ⭐ IMPORTANT
+   PRODUCT GRID
+========================================= */
+
+.beauty-products-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px;
+  width: 100%;
+}
+
+/* =========================================
+   PRODUCT CARD
+========================================= */
+
+.beauty-product-card {
+  min-width: 0;
+  background: #ffffff;
+  border: 1px solid #e8e8e8;
+  overflow: hidden;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.beauty-product-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+}
+
+/* =========================================
+   PRODUCT IMAGE
+========================================= */
+
+.beauty-product-image {
+  position: relative;
+  width: 100%;
+  height: 285px;
+  background: #f6f6f6;
+  overflow: hidden;
+}
+
+.beauty-product-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+
+  /* Product image full card area */
+  object-fit: cover;
+
+  transition: transform 0.4s ease;
+}
+
+.beauty-product-card:hover .beauty-product-image img {
+  transform: scale(1.04);
+}
+
+/* =========================================
+   NEW BADGE
+========================================= */
+
+.beauty-new-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+
+  padding: 5px 9px;
+
+  background: #111827;
+  color: #ffffff;
+
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1px;
+
+  z-index: 3;
+}
+
+/* =========================================
+   WISHLIST BUTTON
+========================================= */
+
+.beauty-wishlist-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+
+  width: 38px;
+  height: 38px;
+
+  border: none;
+  border-radius: 50%;
+
+  background: rgba(255, 255, 255, 0.95);
+  color: #222222;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 19px;
+  cursor: pointer;
+
+  z-index: 4;
+
+  transition: all 0.2s ease;
+}
+
+.beauty-wishlist-btn:hover {
+  background: #111827;
+  color: #ffffff;
+  transform: scale(1.08);
+}
+
+/* =========================================
+   PRODUCT INFO
+========================================= */
+
+.beauty-product-info {
+  padding: 15px 15px 17px;
+}
+
+.beauty-product-info > span {
+  display: block;
+
+  margin-bottom: 7px;
+
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+
+  text-transform: uppercase;
+
+  color: #8b8f98;
+}
+
+.beauty-product-info h3 {
+  min-height: 42px;
+
+  margin: 0;
+
+  font-size: 14px;
+  line-height: 1.45;
+
+  font-weight: 600;
+
+  color: #182236;
+
+  cursor: pointer;
+}
+
+.beauty-product-info h3:hover {
+  color: #555555;
+}
+
+/* =========================================
+   PRICE
+========================================= */
+
+.beauty-price-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  margin-top: 12px;
+}
+
+.beauty-price-row strong {
+  white-space: nowrap;
+
+  font-size: 15px;
+  font-weight: 700;
+
+  color: #111827;
+}
+
+.beauty-price-row span {
+  font-size: 12px;
+  color: #999999;
+  text-decoration: line-through;
+}
+
+/* =========================================
+   STOCK
+========================================= */
+
+.beauty-product-info p {
+  margin: 7px 0 10px;
+
+  font-size: 12px;
+  color: #555555;
+}
+
+/* =========================================
+   ADD TO CART
+========================================= */
+
+.beauty-product-info button {
+  cursor: pointer;
+}
+
+.beauty-cart-btn {
+  min-width: 105px;
+  height: 35px;
+
+  padding: 0 12px;
+
+  border: none;
+
+  background: #111827;
+  color: #ffffff;
+
+  font-size: 10px;
+  font-weight: 700;
+
+  transition: all 0.2s ease;
+}
+
+.beauty-cart-btn:hover {
+  background: #27344c;
+}
+
+.beauty-cart-btn:disabled {
+  background: #cccccc;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   EYE / VIEW BUTTON
+========================================= */
+
+.beauty-product-info > button:last-child {
+  width: 35px;
+  height: 35px;
+
+  padding: 0;
+
+  border: 1px solid #d8d8d8;
+
+  background: #ffffff;
+  color: #111827;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.beauty-product-info > button:last-child:hover {
+  background: #111827;
+  color: #ffffff;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1100px) {
+
+  .beauty-container {
+    max-width: 100%;
+  }
+
+  .beauty-products-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .beauty-product-image {
+    height: 300px;
+  }
+}
+
+/* =========================================
+   TABLET
+========================================= */
+
+@media (max-width: 800px) {
+
+  .beauty-products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .beauty-product-image {
+    height: 280px;
+  }
+
+  .beauty-section-header {
+    align-items: flex-start;
+  }
+}
+
+/* =========================================
+   MOBILE
+========================================= */
+
+@media (max-width: 550px) {
+
+  .beauty-container {
+    padding: 0 14px;
+  }
+
+  .beauty-hero {
+    padding: 35px 0;
+  }
+
+  .beauty-hero h1 {
+    font-size: 27px;
+  }
+
+  .beauty-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .beauty-section-header select {
+    width: 150px;
+  }
+
+  .beauty-products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .beauty-product-image {
+    height: 230px;
+  }
+
+  .beauty-product-info {
+    padding: 12px 10px 14px;
+  }
+
+  .beauty-product-info h3 {
+    font-size: 13px;
+  }
+
+  .beauty-price-row strong {
+    font-size: 14px;
+  }
+
+  .beauty-cart-btn {
+    min-width: 90px;
+    font-size: 9px;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 380px) {
+
+  .beauty-products-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .beauty-product-image {
+    height: 330px;
+  }
+}
+
+.accessories-cart-count button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  color: #182236;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}

@@ -1,0 +1,647 @@
+/* ===========================
+   LOGIN PAGE
+=========================== */
+
+.login-page{
+    width:100%;
+    min-height:100vh;
+    display:flex;
+    background:#f8f5f0;
+}
+
+/* ===========================
+   LEFT
+=========================== */
+
+.login-left{
+    flex:1.1;
+    overflow:hidden;
+    position:relative;
+}
+
+.login-left img{
+    width:100%;
+    height:100vh;
+    object-fit:cover;
+}
+
+/* ===========================
+   RIGHT
+=========================== */
+
+.login-right{
+    flex:.9;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    padding:60px;
+
+    background:#fff;
+}
+
+/* ===========================
+   CARD
+=========================== */
+
+.login-card{
+
+    width:100%;
+
+    max-width:460px;
+
+    background:#fff;
+
+    padding:45px;
+
+    border-radius:24px;
+
+    box-shadow:
+
+    0 20px 60px rgba(0,0,0,.08);
+
+}
+
+/* ===========================
+   LOGO
+=========================== */
+
+.login-logo{
+
+    width:180px;
+
+    margin:auto;
+
+    display:block;
+
+    margin-bottom:25px;
+
+}
+
+/* ===========================
+   TITLES
+=========================== */
+
+.login-card h2{
+
+    font-size:36px;
+
+    font-weight:700;
+
+    text-align:center;
+
+    color:#111827;
+
+}
+
+.login-card p{
+
+    margin-top:10px;
+
+    text-align:center;
+
+    color:#777;
+
+    margin-bottom:40px;
+
+    line-height:1.7;
+
+}
+
+/* ===========================
+   FORM
+=========================== */
+
+.login-card form{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:22px;
+
+}
+
+/* ===========================
+   INPUT
+=========================== */
+
+.input-group{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+
+    height:58px;
+
+    border:1px solid #ececec;
+
+    border-radius:14px;
+
+    padding:0 18px;
+
+    transition:.3s;
+
+    background:#fafafa;
+
+}
+
+.input-group:hover{
+
+    border-color:#d4a017;
+
+}
+
+.input-group:focus-within{
+
+    border-color:#d4a017;
+
+    box-shadow:
+
+    0 0 0 4px rgba(212,160,23,.15);
+
+}
+
+.input-group svg{
+
+    font-size:20px;
+
+    color:#777;
+
+}
+
+.input-group input{
+
+    flex:1;
+
+    border:none;
+
+    outline:none;
+
+    background:transparent;
+
+    font-size:16px;
+
+}
+
+.eye-btn{
+
+    border:none;
+
+    background:none;
+
+    cursor:pointer;
+
+    display:flex;
+
+    align-items:center;
+
+}
+
+/* ===========================
+   REMEMBER
+=========================== */
+
+.remember{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:-5px;
+    margin-bottom:10px;
+}
+
+.remember label{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-size:15px;
+    color:#555;
+    cursor:pointer;
+}
+
+.remember input{
+    accent-color:#d4a017;
+    width:16px;
+    height:16px;
+}
+
+.remember a{
+    color:#d4a017;
+    font-weight:600;
+    transition:.3s;
+}
+
+.remember a:hover{
+    color:#111827;
+}
+
+/* ===========================
+   LOGIN BUTTON
+=========================== */
+
+.login-btn{
+
+    width:100%;
+    height:58px;
+
+    border:none;
+
+    border-radius:14px;
+
+    background:#d4a017;
+
+    color:#fff;
+
+    font-size:17px;
+
+    font-weight:700;
+
+    cursor:pointer;
+
+    transition:.35s;
+
+}
+
+.login-btn:hover{
+
+    background:#b8890d;
+
+    transform:translateY(-3px);
+
+    box-shadow:0 12px 30px rgba(212,160,23,.35);
+
+}
+
+/* ===========================
+   DIVIDER
+=========================== */
+
+.divider{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:15px;
+
+    margin:35px 0;
+
+    color:#999;
+
+    font-size:14px;
+
+}
+
+.divider::before,
+.divider::after{
+
+    content:"";
+
+    flex:1;
+
+    height:1px;
+
+    background:#ececec;
+
+}
+
+/* ===========================
+   GOOGLE BUTTON
+=========================== */
+
+.google-btn{
+
+    width:100%;
+
+    height:56px;
+
+    border:1px solid #ddd;
+
+    border-radius:14px;
+
+    background:#fff;
+
+    font-size:16px;
+
+    font-weight:600;
+
+    cursor:pointer;
+
+    transition:.35s;
+
+}
+
+.google-btn:hover{
+
+    background:#f7f7f7;
+
+    border-color:#d4a017;
+
+}
+
+/* ===========================
+   REGISTER
+=========================== */
+
+.register-link{
+
+    text-align:center;
+
+    margin-top:30px;
+
+    color:#666;
+
+    font-size:15px;
+
+}
+
+.register-link a{
+
+    color:#d4a017;
+
+    margin-left:6px;
+
+    font-weight:700;
+
+}
+
+.register-link a:hover{
+
+    color:#111827;
+
+}
+
+/* ===========================
+   ANIMATIONS
+=========================== */
+
+.login-card{
+
+    animation:fadeUp .8s ease;
+
+}
+
+@keyframes fadeUp{
+
+    from{
+
+        opacity:0;
+
+        transform:translateY(40px);
+
+    }
+
+    to{
+
+        opacity:1;
+
+        transform:translateY(0);
+
+    }
+
+}
+
+.login-left img{
+
+    animation:zoomHero 8s linear infinite alternate;
+
+}
+
+@keyframes zoomHero{
+
+    from{
+
+        transform:scale(1);
+
+    }
+
+    to{
+
+        transform:scale(1.08);
+
+    }
+
+}
+
+/* ===========================
+   HOVER EFFECTS
+=========================== */
+
+.input-group{
+
+    transition:all .35s ease;
+
+}
+
+.input-group:hover{
+
+    transform:translateY(-2px);
+
+}
+
+.login-logo{
+
+    transition:.35s;
+
+}
+
+.login-logo:hover{
+
+    transform:scale(1.05);
+
+}
+
+/* ===========================
+   RESPONSIVE
+=========================== */
+
+@media(max-width:1200px){
+
+.login-right{
+
+padding:40px;
+
+}
+
+.login-card{
+
+padding:35px;
+
+}
+
+}
+
+@media(max-width:992px){
+
+.login-page{
+
+flex-direction:column;
+
+}
+
+.login-left{
+
+height:320px;
+
+}
+
+.login-left img{
+
+height:320px;
+
+}
+
+.login-right{
+
+padding:40px 20px;
+
+}
+
+.login-card{
+
+max-width:600px;
+
+}
+
+}
+
+@media(max-width:768px){
+
+.login-card{
+
+padding:30px 22px;
+
+border-radius:18px;
+
+}
+
+.login-logo{
+
+width:140px;
+
+}
+
+.login-card h2{
+
+font-size:28px;
+
+}
+
+.login-card p{
+
+font-size:15px;
+
+}
+
+.input-group{
+
+height:54px;
+
+}
+
+.login-btn{
+
+height:54px;
+
+}
+
+.google-btn{
+
+height:54px;
+
+}
+
+.remember{
+
+flex-direction:column;
+
+align-items:flex-start;
+
+gap:12px;
+
+}
+
+}
+
+@media(max-width:480px){
+
+.login-left{
+
+display:none;
+
+}
+
+.login-page{
+
+background:#fff;
+
+}
+
+.login-right{
+
+padding:20px;
+
+}
+
+.login-card{
+
+box-shadow:none;
+
+padding:10px;
+
+}
+
+.login-card h2{
+
+font-size:24px;
+
+}
+
+.login-logo{
+
+width:120px;
+
+}
+
+}
+
+/* ===========================
+   GLASS EFFECT
+=========================== */
+
+.login-card{
+
+backdrop-filter:blur(15px);
+
+-webkit-backdrop-filter:blur(15px);
+
+}
+
+/* ===========================
+   SCROLLBAR
+=========================== */
+
+::-webkit-scrollbar{
+
+width:8px;
+
+}
+
+::-webkit-scrollbar-thumb{
+
+background:#d4a017;
+
+border-radius:20px;
+
+}
+
+::-webkit-scrollbar-track{
+
+background:#f5f5f5;
+
+}

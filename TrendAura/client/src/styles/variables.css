@@ -1,0 +1,25 @@
+:root{
+
+--primary:#d4a017;
+
+--secondary:#111827;
+
+--white:#ffffff;
+
+--black:#000000;
+
+--gray:#6b7280;
+
+--light:#f8f8f8;
+
+--border:#ececec;
+
+--radius:16px;
+
+--shadow:0 15px 35px rgba(0,0,0,.08);
+
+--transition:.35s;
+
+--container:1320px;
+
+}

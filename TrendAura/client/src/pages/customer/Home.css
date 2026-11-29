@@ -1,0 +1,39 @@
+.home-collections {
+  width: 100%;
+  padding-top: 60px;
+}
+
+.home-section-title {
+  text-align: center;
+  padding: 30px 20px 50px;
+}
+
+.home-section-title span {
+  color: #dca20f;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.home-section-title h2 {
+  margin: 10px 0;
+  font-size: 32px;
+  color: #111827;
+}
+
+.home-section-title p {
+  color: #64748b;
+  font-size: 15px;
+}
+
+/* Category sections */
+
+#women-section,
+#men-section,
+#kids-section,
+#beauty-section,
+#accessories-section {
+  width: 100%;
+  scroll-margin-top: 100px;
+  margin-bottom: 60px;
+}

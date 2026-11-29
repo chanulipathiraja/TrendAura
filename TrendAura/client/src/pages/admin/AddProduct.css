@@ -1,0 +1,1059 @@
+/* =====================================================
+   TREND AURA ADMIN - ADD PRODUCT
+===================================================== */
+
+.add-product-page {
+  width: 100%;
+  min-height: 100vh;
+
+  box-sizing: border-box;
+
+  padding: 35px 40px 60px;
+
+  background: #f5f7fb;
+
+  color: #0d2344;
+
+  font-family:
+    Arial,
+    Helvetica,
+    sans-serif;
+}
+
+/* =====================================================
+   HEADER
+===================================================== */
+
+.add-product-header {
+  width: 100%;
+  max-width: 1400px;
+
+  margin: 0 auto 25px;
+}
+
+.back-products-btn {
+  height: 34px;
+
+  padding: 0 11px;
+
+  margin-bottom: 20px;
+
+  border: 1px solid #d9e1eb;
+
+  border-radius: 7px;
+
+  background: #ffffff;
+
+  color: #526174;
+
+  display: inline-flex;
+  align-items: center;
+
+  gap: 7px;
+
+  font-size: 10px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.back-products-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.back-products-btn:hover {
+  border-color: #eab308;
+
+  color: #a77a00;
+
+  background: #fffdf4;
+}
+
+.add-product-heading span {
+  display: block;
+
+  margin-bottom: 6px;
+
+  color: #eab308;
+
+  font-size: 10px;
+  font-weight: 700;
+
+  letter-spacing: 2px;
+}
+
+.add-product-heading h1 {
+  margin: 0 0 6px;
+
+  color: #0d2344;
+
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.add-product-heading p {
+  margin: 0;
+
+  color: #718096;
+
+  font-size: 13px;
+}
+
+/* =====================================================
+   FORM GRID
+===================================================== */
+
+.add-product-form {
+  width: 100%;
+  max-width: 1400px;
+
+  margin: 0 auto;
+}
+
+.add-product-grid {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1.55fr)
+    minmax(320px, 0.8fr);
+
+  gap: 20px;
+
+  align-items: start;
+}
+
+.add-product-left,
+.add-product-right {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 20px;
+}
+
+/* =====================================================
+   FORM CARD
+===================================================== */
+
+.product-form-card {
+  width: 100%;
+
+  box-sizing: border-box;
+
+  padding: 23px;
+
+  background: #ffffff;
+
+  border: 1px solid #dfe5ee;
+
+  border-radius: 10px;
+
+  box-shadow:
+    0 2px 8px rgba(13, 35, 68, 0.04);
+}
+
+/* =====================================================
+   CARD HEADER
+===================================================== */
+
+.form-card-header {
+  display: flex;
+
+  align-items: center;
+
+  gap: 13px;
+
+  padding-bottom: 19px;
+
+  margin-bottom: 20px;
+
+  border-bottom: 1px solid #edf0f4;
+}
+
+.form-card-icon {
+  width: 43px;
+  height: 43px;
+
+  flex-shrink: 0;
+
+  border-radius: 9px;
+
+  background: #fff7d6;
+
+  color: #d49e00;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 18px;
+}
+
+.form-card-header h2 {
+  margin: 0 0 4px;
+
+  color: #0d2344;
+
+  font-size: 16px;
+}
+
+.form-card-header p {
+  margin: 0;
+
+  color: #8a96a8;
+
+  font-size: 10px;
+}
+
+/* =====================================================
+   FORM FIELDS
+===================================================== */
+
+.form-fields {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 17px;
+}
+
+.form-row {
+  display: grid;
+
+  grid-template-columns:
+    1fr 1fr;
+
+  gap: 16px;
+}
+
+.form-group {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 7px;
+}
+
+.form-group.full-width {
+  width: 100%;
+}
+
+.form-group label,
+.option-section > label {
+  color: #334155;
+
+  font-size: 11px;
+
+  font-weight: 700;
+}
+
+.form-group label span {
+  color: #dc2626;
+
+  margin-left: 3px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+
+  box-sizing: border-box;
+
+  border: 1px solid #d7dfe9;
+
+  border-radius: 7px;
+
+  outline: none;
+
+  background: #ffffff;
+
+  color: #0d2344;
+
+  font-family:
+    Arial,
+    Helvetica,
+    sans-serif;
+
+  font-size: 12px;
+
+  transition: 0.2s ease;
+}
+
+.form-group input,
+.form-group select {
+  height: 42px;
+
+  padding: 0 12px;
+}
+
+.form-group textarea {
+  min-height: 140px;
+
+  padding: 12px;
+
+  resize: vertical;
+
+  line-height: 1.5;
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: #a0aabb;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: #eab308;
+
+  box-shadow:
+    0 0 0 3px rgba(234, 179, 8, 0.09);
+}
+
+.form-group select {
+  cursor: pointer;
+}
+
+/* =====================================================
+   PRICE PREFIX
+===================================================== */
+
+.input-prefix {
+  position: relative;
+
+  width: 100%;
+}
+
+.input-prefix > span {
+  position: absolute;
+
+  left: 12px;
+  top: 50%;
+
+  transform: translateY(-50%);
+
+  color: #718096;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  z-index: 2;
+}
+
+.input-prefix input {
+  padding-left: 36px;
+}
+
+/* =====================================================
+   IMAGE UPLOAD
+===================================================== */
+
+.image-card {
+  padding-bottom: 22px;
+}
+
+.image-preview {
+  width: 100%;
+  height: 270px;
+
+  margin-bottom: 14px;
+
+  border: 2px dashed #cbd5e1;
+  border-radius: 10px;
+
+  background: #f8fafc;
+
+  overflow: hidden;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  box-sizing: border-box;
+}
+
+/* =====================================================
+   UPLOAD AREA
+===================================================== */
+
+.image-upload-area {
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+
+  text-align: center;
+
+  transition: 0.2s ease;
+}
+
+.image-upload-area:hover {
+  background: #fffdf4;
+}
+
+.upload-icon {
+  width: 52px;
+  height: 52px;
+
+  margin-bottom: 12px;
+
+  border-radius: 12px;
+
+  background: #fff7d6;
+  color: #d49e00;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.upload-icon svg {
+  width: 25px;
+  height: 25px;
+}
+
+.image-upload-area strong {
+  color: #334155;
+
+  font-size: 13px;
+
+  margin-bottom: 5px;
+}
+
+.image-upload-area span {
+  color: #64748b;
+
+  font-size: 11px;
+
+  margin-bottom: 5px;
+}
+
+.image-upload-area small {
+  color: #94a3b8;
+
+  font-size: 9px;
+}
+
+/* =====================================================
+   HIDDEN INPUT
+===================================================== */
+
+.hidden-file-input {
+  display: none;
+}
+
+/* =====================================================
+   CHOOSE IMAGE BUTTON
+===================================================== */
+
+.choose-image-btn {
+  width: 100%;
+  height: 42px;
+
+  box-sizing: border-box;
+
+  border: 1px solid #d7dfe9;
+  border-radius: 7px;
+
+  background: #ffffff;
+
+  color: #0d2344;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.choose-image-btn:hover {
+  border-color: #eab308;
+
+  background: #fffdf4;
+
+  color: #b17e00;
+}
+
+.choose-image-btn svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* =====================================================
+   UPLOADED IMAGE
+===================================================== */
+
+.uploaded-image-wrapper {
+  position: relative;
+
+  width: 100%;
+  height: 100%;
+}
+
+.uploaded-image-wrapper img {
+  width: 100%;
+  height: 100%;
+
+  display: block;
+
+  object-fit: contain;
+
+  background: #ffffff;
+}
+
+/* =====================================================
+   REMOVE IMAGE BUTTON
+===================================================== */
+
+.remove-image-btn {
+  position: absolute;
+
+  top: 10px;
+  right: 10px;
+
+  width: 32px;
+  height: 32px;
+
+  border: none;
+  border-radius: 7px;
+
+  background: rgba(220, 38, 38, 0.95);
+
+  color: #ffffff;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.15);
+}
+
+.remove-image-btn:hover {
+  background: #b91c1c;
+}
+
+.remove-image-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* =====================================================
+   SELECTED FILE
+===================================================== */
+
+.selected-file {
+  min-height: 36px;
+
+  margin-top: 10px;
+
+  padding: 0 10px;
+
+  box-sizing: border-box;
+
+  border-radius: 6px;
+
+  background: #ecfdf5;
+
+  color: #15803d;
+
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+
+  font-size: 10px;
+}
+
+.selected-file svg {
+  width: 14px;
+  height: 14px;
+
+  flex-shrink: 0;
+}
+
+.selected-file span {
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+}
+
+/* =====================================================
+   OPTIONS
+===================================================== */
+
+.option-section {
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 8px;
+
+  margin-bottom: 20px;
+}
+
+.option-section:last-child {
+  margin-bottom: 0;
+}
+
+.option-input {
+  display: flex;
+
+  gap: 8px;
+}
+
+.option-input input,
+.option-input select {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 11px;
+  box-sizing: border-box;
+  border: 1px solid #d7dfe9;
+  border-radius: 7px;
+  outline: none;
+  background: #ffffff;
+  color: #0d2344;
+  font-size: 11px;
+}
+
+.option-input input {
+  flex: 1;
+
+  height: 40px;
+
+  padding: 0 11px;
+
+  box-sizing: border-box;
+
+  border: 1px solid #d7dfe9;
+
+  border-radius: 7px;
+
+  outline: none;
+
+  color: #0d2344;
+
+  font-size: 11px;
+}
+
+.option-input input:focus,
+.option-input select:focus {
+  border-color: #eab308;
+}
+
+.option-input button {
+  height: 40px;
+
+  padding: 0 13px;
+
+  border: none;
+
+  border-radius: 7px;
+
+  background: #0d2344;
+
+  color: #ffffff;
+
+  display: flex;
+  align-items: center;
+
+  gap: 5px;
+
+  font-size: 10px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.option-input button:hover {
+  background: #17365f;
+}
+
+.option-input button svg {
+  width: 13px;
+  height: 13px;
+}
+
+.option-tags {
+  display: flex;
+
+  flex-wrap: wrap;
+
+  gap: 7px;
+
+  margin-top: 4px;
+}
+
+.option-tag {
+  min-height: 28px;
+
+  padding: 0 8px 0 10px;
+
+  box-sizing: border-box;
+
+  border-radius: 6px;
+
+  background: #f1f5f9;
+
+  color: #334155;
+
+  display: inline-flex;
+  align-items: center;
+
+  gap: 7px;
+
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.option-tag button {
+  width: 18px;
+  height: 18px;
+
+  padding: 0;
+
+  border: none;
+
+  border-radius: 4px;
+
+  background: transparent;
+
+  color: #94a3b8;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  cursor: pointer;
+}
+
+.option-tag button:hover {
+  color: #dc2626;
+
+  background: #fee2e2;
+}
+
+.option-tag button svg {
+  width: 11px;
+  height: 11px;
+}
+
+/* =====================================================
+   PRODUCT SUMMARY
+===================================================== */
+
+.product-summary {
+  display: flex;
+
+  flex-direction: column;
+}
+
+.summary-row {
+  min-height: 43px;
+
+  padding: 8px 0;
+
+  box-sizing: border-box;
+
+  border-bottom: 1px solid #edf0f4;
+
+  display: flex;
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 15px;
+}
+
+.summary-row:last-child {
+  border-bottom: none;
+}
+
+.summary-row > span:first-child {
+  color: #8a96a8;
+
+  font-size: 10px;
+}
+
+.summary-row strong {
+  max-width: 180px;
+
+  color: #0d2344;
+
+  font-size: 11px;
+
+  text-align: right;
+
+  overflow: hidden;
+
+  text-overflow: ellipsis;
+
+  white-space: nowrap;
+}
+
+.summary-status {
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 5px;
+
+  padding: 5px 8px;
+
+  border-radius: 20px;
+
+  font-size: 9px !important;
+
+  font-weight: 600;
+}
+
+.summary-status > span {
+  width: 5px;
+  height: 5px;
+
+  border-radius: 50%;
+
+  background: currentColor;
+}
+
+.summary-status.active {
+  background: #ecfdf5;
+
+  color: #15803d;
+}
+
+.summary-status.inactive {
+  background: #fef2f2;
+
+  color: #dc2626;
+}
+
+/* =====================================================
+   ACTION BUTTONS
+===================================================== */
+
+.add-product-actions {
+  display: grid;
+
+  grid-template-columns:
+    1fr 1.4fr;
+
+  gap: 10px;
+}
+
+.add-product-actions button {
+  height: 44px;
+
+  border-radius: 7px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.cancel-product-btn {
+  border: 1px solid #d7dfe9;
+
+  background: #ffffff;
+
+  color: #526174;
+}
+
+.cancel-product-btn:hover {
+  border-color: #cbd5e1;
+
+  background: #f8fafc;
+}
+
+.save-product-btn {
+  border: none;
+
+  background: #eab308;
+
+  color: #ffffff;
+
+  box-shadow:
+    0 4px 10px rgba(234, 179, 8, 0.18);
+}
+
+.save-product-btn:hover {
+  background: #d99f00;
+
+  transform: translateY(-1px);
+}
+
+.add-product-actions svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 1100px) {
+
+  .add-product-page {
+    padding: 30px 28px 50px;
+  }
+
+  .add-product-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .add-product-right {
+    display: grid;
+
+    grid-template-columns:
+      1fr 1fr;
+
+    align-items: start;
+  }
+
+  .add-product-actions {
+    grid-column: 1 / -1;
+  }
+
+}
+
+@media (max-width: 750px) {
+
+  .add-product-page {
+    padding: 25px 18px 45px;
+  }
+
+  .add-product-heading h1 {
+    font-size: 27px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .add-product-right {
+    display: flex;
+  }
+
+}
+
+@media (max-width: 500px) {
+
+  .add-product-page {
+    padding: 20px 14px 40px;
+  }
+
+  .product-form-card {
+    padding: 18px;
+  }
+
+  .add-product-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .image-preview {
+    height: 220px;
+  }
+
+}
+
+/* =====================================================
+   FIX: PRICE / DISCOUNT CURRENCY SPACING
+===================================================== */
+
+.input-prefix {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.input-prefix > span {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: block;
+  width: 30px;
+  color: #718096;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.input-prefix input.price-value-input,
+.form-group .input-prefix input.price-value-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 0 14px 0 58px !important;
+  text-align: left;
+  color: #0d2344;
+}
+
+
+/* FIXED: Price and Discount Price Rs. prefix alignment */
+.add-product-page .input-prefix {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.add-product-page .input-prefix > span {
+  position: absolute !important;
+  left: 16px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: auto !important;
+  z-index: 3 !important;
+  pointer-events: none !important;
+  white-space: nowrap !important;
+  line-height: 1 !important;
+}
+
+.add-product-page .input-prefix input.price-value-input {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  padding-left: 62px !important;
+  padding-right: 14px !important;
+  text-align: left !important;
+  position: relative !important;
+  z-index: 1 !important;
+}

@@ -1,0 +1,883 @@
+/* =========================================================
+   MEN PAGE
+========================================================= */
+
+.men-page {
+  min-height: 100vh;
+  background: #ffffff;
+  color: #101828;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.men-container {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 65px;
+  box-sizing: border-box;
+}
+
+/* =========================================================
+   HERO
+========================================================= */
+
+.men-hero {
+  background: #f8f8f6;
+  padding: 72px 0 68px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.men-small-title {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: #777777;
+  margin-bottom: 15px;
+}
+
+.men-hero h1 {
+  margin: 0;
+  font-size: 42px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -1px;
+  color: #101828;
+}
+
+.men-hero p {
+  max-width: 550px;
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #667085;
+}
+
+/* =========================================================
+   PRODUCTS SECTION
+========================================================= */
+
+.men-products-section {
+  padding: 60px 0 100px;
+}
+
+.men-section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.men-section-header span {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: #999999;
+}
+
+.men-section-header h2 {
+  margin: 7px 0 0;
+  font-size: 27px;
+  font-weight: 650;
+  color: #101828;
+}
+
+.men-section-header select {
+  width: 185px;
+  height: 42px;
+  padding: 0 13px;
+  border: 1px solid #dddddd;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #333333;
+  outline: none;
+  cursor: pointer;
+}
+
+.men-section-header select:focus {
+  border-color: #101828;
+}
+
+/* =========================================================
+   CART COUNT
+========================================================= */
+
+.men-cart-count {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 25px;
+  padding: 10px 16px;
+  border-radius: 4px;
+  background: #101828;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* =========================================================
+   PRODUCT GRID
+========================================================= */
+
+.men-products-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 30px 24px;
+}
+
+/* =========================================================
+   PRODUCT CARD
+========================================================= */
+
+.men-product-card {
+  background: #ffffff;
+  min-width: 0;
+  transition: transform 0.3s ease;
+}
+
+.men-product-card:hover {
+  transform: translateY(-5px);
+}
+
+/* =========================================================
+   PRODUCT IMAGE
+========================================================= */
+
+.men-product-image {
+  position: relative;
+  width: 100%;
+  height: 410px;
+  overflow: hidden;
+  background: #f4f4f4;
+}
+
+.men-product-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.men-product-card:hover .men-product-image img {
+  transform: scale(1.06);
+}
+
+/* =========================================================
+   NEW BADGE
+========================================================= */
+
+.men-new-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 7px 10px;
+  background: #101828;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+/* =========================================================
+   WISHLIST
+========================================================= */
+
+.men-wishlist {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+
+  width: 42px;
+  height: 42px;
+
+  border: none;
+  border-radius: 50%;
+
+  background: rgba(255, 255, 255, 0.96);
+
+  font-size: 23px;
+  line-height: 42px;
+
+  color: #111827;
+
+  cursor: pointer;
+
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+
+  transition: all 0.25s ease;
+}
+
+.men-wishlist:hover {
+  background: #101828;
+  color: #ffffff;
+}
+
+/* Active Wishlist */
+
+.men-wishlist.wishlist-active {
+  background: #101828;
+  color: #ffffff;
+}
+
+/* =========================================================
+   QUICK VIEW
+========================================================= */
+
+.men-quick-view {
+  position: absolute;
+
+  left: 15px;
+  right: 15px;
+  bottom: -48px;
+
+  height: 42px;
+
+  border: none;
+
+  background: #ffffff;
+  color: #111827;
+
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+
+  cursor: pointer;
+
+  transition: bottom 0.3s ease,
+              background 0.25s ease,
+              color 0.25s ease;
+}
+
+.men-product-card:hover .men-quick-view {
+  bottom: 15px;
+}
+
+.men-quick-view:hover {
+  background: #101828;
+  color: #ffffff;
+}
+
+/* =========================================================
+   PRODUCT INFO
+========================================================= */
+
+.men-product-info {
+  padding: 17px 2px 0;
+}
+
+.men-category {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #999999;
+}
+
+.men-product-info h3 {
+  margin: 7px 0 0;
+
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 600;
+
+  color: #151515;
+}
+
+.men-rating {
+  margin-top: 8px;
+
+  font-size: 11px;
+  letter-spacing: 2px;
+
+  color: #eab308;
+}
+
+/* =========================================================
+   PRICE + CART
+========================================================= */
+
+.men-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 10px;
+
+  margin-top: 12px;
+}
+
+.men-price-row strong {
+  font-size: 16px;
+  font-weight: 700;
+  color: #101828;
+}
+
+.men-cart-btn {
+  border: none;
+
+  background: #101828;
+  color: #ffffff;
+
+  padding: 9px 13px;
+
+  border-radius: 3px;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: all 0.25s ease;
+}
+
+.men-cart-btn:hover {
+  background: #ffd000;
+  color: #101828;
+}
+
+/* =========================================================
+   QUICK VIEW MODAL OVERLAY
+========================================================= */
+
+.men-modal-overlay {
+  position: fixed;
+
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  background: rgba(0, 0, 0, 0.60);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 25px;
+
+  box-sizing: border-box;
+
+  z-index: 9999;
+
+  animation: menFadeIn 0.25s ease;
+}
+
+@keyframes menFadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* =========================================================
+   MODAL
+========================================================= */
+
+.men-modal {
+  position: relative;
+
+  width: 100%;
+  max-width: 850px;
+
+  max-height: 90vh;
+
+  background: #ffffff;
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  overflow: hidden;
+
+  border-radius: 6px;
+
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+
+  animation: menModalOpen 0.3s ease;
+}
+
+@keyframes menModalOpen {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================================
+   MODAL CLOSE
+========================================================= */
+
+.men-modal-close {
+  position: absolute;
+
+  top: 14px;
+  right: 14px;
+
+  width: 38px;
+  height: 38px;
+
+  border: none;
+  border-radius: 50%;
+
+  background: rgba(255, 255, 255, 0.95);
+
+  color: #101828;
+
+  font-size: 25px;
+  line-height: 38px;
+
+  cursor: pointer;
+
+  z-index: 5;
+
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+
+  transition: all 0.25s ease;
+}
+
+.men-modal-close:hover {
+  background: #101828;
+  color: #ffffff;
+  transform: rotate(90deg);
+}
+
+/* =========================================================
+   MODAL IMAGE
+========================================================= */
+
+.men-modal-image {
+  width: 100%;
+  height: 560px;
+
+  background: #f4f4f4;
+}
+
+.men-modal-image img {
+  width: 100%;
+  height: 100%;
+
+  display: block;
+
+  object-fit: cover;
+}
+
+/* =========================================================
+   MODAL DETAILS
+========================================================= */
+
+.men-modal-details {
+  padding: 55px 45px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.men-modal-category {
+  font-size: 10px;
+  font-weight: 600;
+
+  letter-spacing: 2px;
+
+  text-transform: uppercase;
+
+  color: #999999;
+}
+
+.men-modal-details h2 {
+  margin: 12px 0 0;
+
+  font-size: 28px;
+  line-height: 1.3;
+
+  font-weight: 700;
+
+  color: #101828;
+}
+
+.men-modal-rating {
+  margin-top: 13px;
+
+  font-size: 13px;
+  letter-spacing: 3px;
+
+  color: #eab308;
+}
+
+.men-modal-description {
+  margin: 22px 0 0;
+
+  font-size: 14px;
+  line-height: 1.8;
+
+  color: #667085;
+}
+
+.men-modal-details h3 {
+  margin: 25px 0 0;
+
+  font-size: 24px;
+  font-weight: 700;
+
+  color: #101828;
+}
+
+/* =========================================================
+   MODAL ADD TO CART
+========================================================= */
+
+.men-modal-cart {
+  width: 100%;
+
+  height: 48px;
+
+  margin-top: 25px;
+
+  border: none;
+  border-radius: 3px;
+
+  background: #101828;
+  color: #ffffff;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  letter-spacing: 1px;
+
+  cursor: pointer;
+
+  transition: all 0.25s ease;
+}
+
+.men-modal-cart:hover {
+  background: #ffd000;
+  color: #101828;
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1100px) {
+
+  .men-container {
+    padding: 0 40px;
+  }
+
+  .men-products-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .men-product-image {
+    height: 380px;
+  }
+
+  .men-modal {
+    max-width: 750px;
+  }
+
+  .men-modal-image {
+    height: 500px;
+  }
+
+  .men-modal-details {
+    padding: 40px 30px;
+  }
+
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 750px) {
+
+  .men-container {
+    padding: 0 25px;
+  }
+
+  .men-products-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px 15px;
+  }
+
+  .men-product-image {
+    height: 320px;
+  }
+
+  .men-hero h1 {
+    font-size: 32px;
+  }
+
+  .men-section-header {
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .men-price-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .men-cart-btn {
+    width: 100%;
+  }
+
+  /* Modal */
+
+  .men-modal {
+    grid-template-columns: 1fr;
+
+    max-width: 480px;
+
+    max-height: 90vh;
+
+    overflow-y: auto;
+  }
+
+  .men-modal-image {
+    height: 360px;
+  }
+
+  .men-modal-details {
+    padding: 30px 25px 35px;
+  }
+
+  .men-modal-details h2 {
+    font-size: 23px;
+  }
+
+}
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 500px) {
+
+  .men-container {
+    padding: 0 18px;
+  }
+
+  .men-products-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .men-product-image {
+    height: 430px;
+  }
+
+  .men-section-header {
+    flex-direction: column;
+  }
+
+  .men-section-header select {
+    width: 100%;
+  }
+
+  .men-hero {
+    padding: 50px 0;
+  }
+
+  .men-hero h1 {
+    font-size: 29px;
+  }
+
+  .men-hero p {
+    font-size: 14px;
+  }
+
+  .men-modal-overlay {
+    padding: 15px;
+  }
+
+  .men-modal-image {
+    height: 320px;
+  }
+
+  .men-modal-details {
+    padding: 25px 20px 30px;
+  }
+
+  .men-modal-details h2 {
+    font-size: 21px;
+  }
+
+}
+
+/* =========================================================
+   BUTTON RESET
+========================================================= */
+
+.men-page button {
+  font-family: inherit;
+}
+
+/* =========================================================
+   SCROLLBAR FOR MODAL
+========================================================= */
+
+.men-modal::-webkit-scrollbar {
+  width: 6px;
+}
+
+.men-modal::-webkit-scrollbar-track {
+  background: #f5f5f5;
+}
+
+.men-modal::-webkit-scrollbar-thumb {
+  background: #aaaaaa;
+  border-radius: 10px;
+}
+
+/* =========================================================
+   COLOR + SIZE DROPDOWN
+========================================================= */
+
+.men-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 10px;
+  width: 100%;
+  margin: 12px 0 15px;
+  box-sizing: border-box;
+}
+
+.men-option-group {
+  min-width: 0;
+  width: 100%;
+}
+
+.men-option-group label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: #172033;
+}
+
+.men-option-group select {
+  display: block;
+  width: 100%;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid #cfd4dc;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #172033;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.2;
+  outline: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  appearance: auto;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.men-option-group select:hover {
+  border-color: #9ca3af;
+}
+
+.men-option-group select:focus {
+  border-color: #101828;
+  box-shadow: 0 0 0 2px rgba(16, 24, 40, 0.08);
+}
+
+.men-option-group select option {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: #111827;
+  background: #ffffff;
+  padding: 6px;
+}
+
+/* =========================================================
+   MOBILE COLOR + SIZE
+========================================================= */
+
+@media (max-width: 750px) {
+  .men-options {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin: 10px 0 14px;
+  }
+
+  .men-option-group label {
+    font-size: 14px;
+    margin-bottom: 5px;
+  }
+
+  .men-option-group select {
+    height: 40px;
+    min-height: 40px;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+
+  .men-option-group select option {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 500px) {
+  .men-options {
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  .men-option-group label {
+    font-size: 13px;
+  }
+
+  .men-option-group select {
+    height: 38px;
+    min-height: 38px;
+    font-size: 13px;
+    padding: 0 7px;
+  }
+
+  .men-option-group select option {
+    font-size: 13px;
+  }
+
+  .add-to-cart-btn {
+  background: #111827;
+  color: #ffffff;
+  border: 1px solid #111827;
+  padding: 11px 22px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  transition: all 0.3s ease;
+}
+
+.add-to-cart-btn:hover {
+  background: #ffffff;
+  color: #111827;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.add-to-cart-btn:active {
+  transform: scale(0.97);
+}
+}

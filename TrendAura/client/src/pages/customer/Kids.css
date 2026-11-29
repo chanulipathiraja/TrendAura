@@ -1,0 +1,903 @@
+/* =========================================================
+   KIDS PAGE
+========================================================= */
+
+.kids-page {
+  min-height: 100vh;
+  background: #ffffff;
+  color: #101828;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.kids-container {
+  width: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 65px;
+  box-sizing: border-box;
+}
+
+/* =========================================================
+   HERO
+========================================================= */
+
+.kids-hero {
+  background: #f8f8f6;
+  padding: 72px 0 68px;
+  border-bottom: 1px solid #eeeeee;
+}
+
+.kids-small-title {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: #777777;
+  margin-bottom: 15px;
+}
+
+.kids-hero h1 {
+  margin: 0;
+  font-size: 42px;
+  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -1px;
+  color: #101828;
+}
+
+.kids-hero p {
+  max-width: 550px;
+  margin: 14px 0 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #667085;
+}
+
+/* =========================================================
+   PRODUCTS
+========================================================= */
+
+.kids-products-section {
+  padding: 60px 0 100px;
+}
+
+.kids-section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 25px;
+}
+
+.kids-section-header span {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  color: #999999;
+}
+
+.kids-section-header h2 {
+  margin: 7px 0 0;
+  font-size: 27px;
+  font-weight: 650;
+  color: #101828;
+}
+
+.kids-section-header select {
+  width: 185px;
+  height: 42px;
+  padding: 0 13px;
+  border: 1px solid #dddddd;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #333333;
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+}
+
+.kids-section-header select:focus {
+  border-color: #101828;
+}
+
+/* =========================================================
+   CART COUNT
+========================================================= */
+
+.kids-cart-count {
+  display: inline-flex;
+  align-items: center;
+  margin-bottom: 25px;
+  padding: 10px 16px;
+  border-radius: 4px;
+  background: #101828;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* =========================================================
+   PRODUCT GRID
+========================================================= */
+
+.kids-products-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 30px 24px;
+}
+
+/* =========================================================
+   PRODUCT CARD
+========================================================= */
+
+.kids-product-card {
+  background: #ffffff;
+  min-width: 0;
+  transition: transform 0.3s ease;
+}
+
+.kids-product-card:hover {
+  transform: translateY(-5px);
+}
+
+/* =========================================================
+   IMAGE
+========================================================= */
+
+.kids-product-image {
+  position: relative;
+  width: 100%;
+  height: 410px;
+  overflow: hidden;
+  background: #f4f4f4;
+}
+
+.kids-product-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.kids-product-card:hover .kids-product-image img {
+  transform: scale(1.06);
+}
+
+/* =========================================================
+   NEW BADGE
+========================================================= */
+
+.kids-new-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 7px 10px;
+  background: #101828;
+  color: #ffffff;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+/* =========================================================
+   WISHLIST
+========================================================= */
+
+.kids-wishlist {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+
+  width: 42px;
+  height: 42px;
+
+  border: none;
+  border-radius: 50%;
+
+  background: rgba(255, 255, 255, 0.96);
+
+  font-size: 23px;
+  line-height: 42px;
+
+  color: #111827;
+
+  cursor: pointer;
+
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+
+  transition: all 0.25s ease;
+}
+
+.kids-wishlist:hover {
+  background: #101828;
+  color: #ffffff;
+}
+
+.kids-wishlist.wishlist-active {
+  background: #101828;
+  color: #ffffff;
+}
+
+/* =========================================================
+   QUICK VIEW
+========================================================= */
+
+.kids-quick-view {
+  position: absolute;
+
+  left: 15px;
+  right: 15px;
+  bottom: -48px;
+
+  height: 42px;
+
+  border: none;
+
+  background: #ffffff;
+  color: #111827;
+
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+
+  cursor: pointer;
+
+  transition:
+    bottom 0.3s ease,
+    background 0.25s ease,
+    color 0.25s ease;
+}
+
+.kids-product-card:hover .kids-quick-view {
+  bottom: 15px;
+}
+
+.kids-quick-view:hover {
+  background: #101828;
+  color: #ffffff;
+}
+
+/* =========================================================
+   PRODUCT INFO
+========================================================= */
+
+.kids-product-info {
+  padding: 17px 2px 0;
+}
+
+.kids-category {
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #999999;
+}
+
+.kids-product-info h3 {
+  margin: 7px 0 0;
+
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 600;
+
+  color: #151515;
+}
+
+.kids-rating {
+  margin-top: 8px;
+
+  font-size: 11px;
+  letter-spacing: 2px;
+
+  color: #eab308;
+}
+
+/* =========================================================
+   PRICE
+========================================================= */
+
+.kids-price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 10px;
+
+  margin-top: 12px;
+}
+
+.kids-price-row strong {
+  font-size: 16px;
+  font-weight: 700;
+  color: #101828;
+}
+
+.kids-cart-btn {
+  border: none;
+
+  background: #101828;
+  color: #ffffff;
+
+  padding: 9px 13px;
+
+  border-radius: 3px;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: all 0.25s ease;
+}
+
+.kids-cart-btn:hover {
+  background: #ffd000;
+  color: #101828;
+}
+
+/* =========================================================
+   COLOR + SIZE OPTIONS
+========================================================= */
+
+.kids-options {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  gap: 10px !important;
+  width: 100%;
+  margin: 12px 0 15px;
+  box-sizing: border-box;
+}
+
+.kids-option-group {
+  min-width: 0;
+  width: 100%;
+}
+
+.kids-option-group label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 600;
+  color: #172033;
+}
+
+.kids-option-group select {
+  width: 100%;
+  height: 40px;
+  min-height: 40px;
+  padding: 0 10px;
+  border: 1px solid #cfd4dc;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #172033;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  outline: none;
+  cursor: pointer;
+  box-sizing: border-box;
+  appearance: auto;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.kids-option-group select:hover {
+  border-color: #9ca3af;
+}
+
+.kids-option-group select:focus {
+  border-color: #101828;
+  box-shadow: 0 0 0 2px rgba(16, 24, 40, 0.08);
+}
+
+.kids-option-group select option {
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  color: #111827;
+  background: #ffffff;
+}
+
+/* =========================================================
+   MODAL OVERLAY
+========================================================= */
+
+
+========================================================= */
+
+.kids-modal-overlay {
+  position: fixed;
+
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  background: rgba(0, 0, 0, 0.60);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 25px;
+
+  box-sizing: border-box;
+
+  z-index: 9999;
+
+  animation: kidsFadeIn 0.25s ease;
+}
+
+@keyframes kidsFadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* =========================================================
+   MODAL
+========================================================= */
+
+.kids-modal {
+  position: relative;
+
+  width: 100%;
+  max-width: 850px;
+
+  max-height: 90vh;
+
+  background: #ffffff;
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  overflow: hidden;
+
+  border-radius: 6px;
+
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+
+  animation: kidsModalOpen 0.3s ease;
+}
+
+@keyframes kidsModalOpen {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* =========================================================
+   CLOSE BUTTON
+========================================================= */
+
+.kids-modal-close {
+  position: absolute;
+
+  top: 14px;
+  right: 14px;
+
+  width: 38px;
+  height: 38px;
+
+  border: none;
+  border-radius: 50%;
+
+  background: rgba(255, 255, 255, 0.95);
+
+  color: #101828;
+
+  font-size: 25px;
+  line-height: 38px;
+
+  cursor: pointer;
+
+  z-index: 5;
+
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+
+  transition: all 0.25s ease;
+}
+
+.kids-modal-close:hover {
+  background: #101828;
+  color: #ffffff;
+  transform: rotate(90deg);
+}
+
+/* =========================================================
+   MODAL IMAGE
+========================================================= */
+
+.kids-modal-image {
+  width: 100%;
+  height: 560px;
+
+  background: #f4f4f4;
+}
+
+.kids-modal-image img {
+  width: 100%;
+  height: 100%;
+
+  display: block;
+
+  object-fit: cover;
+}
+
+/* =========================================================
+   MODAL DETAILS
+========================================================= */
+
+.kids-modal-details {
+  padding: 55px 45px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.kids-modal-category {
+  font-size: 10px;
+  font-weight: 600;
+
+  letter-spacing: 2px;
+
+  text-transform: uppercase;
+
+  color: #999999;
+}
+
+.kids-modal-details h2 {
+  margin: 12px 0 0;
+
+  font-size: 28px;
+  line-height: 1.3;
+
+  font-weight: 700;
+
+  color: #101828;
+}
+
+.kids-modal-rating {
+  margin-top: 13px;
+
+  font-size: 13px;
+  letter-spacing: 3px;
+
+  color: #eab308;
+}
+
+.kids-modal-description {
+  margin: 22px 0 0;
+
+  font-size: 14px;
+  line-height: 1.8;
+
+  color: #667085;
+}
+
+.kids-modal-details h3 {
+  margin: 25px 0 0;
+
+  font-size: 24px;
+  font-weight: 700;
+
+  color: #101828;
+}
+
+/* =========================================================
+   MODAL OPTIONS
+========================================================= */
+
+.kids-modal-option {
+  margin-top: 25px;
+}
+
+.kids-modal-option label {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #10233f;
+}
+
+.kids-modal-option select {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border: 1px solid #d8dde5;
+  border-radius: 3px;
+  background: #ffffff;
+  color: #111827;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  outline: none;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.kids-modal-option select:focus {
+  border-color: #10233f;
+}
+
+.kids-modal-option select option {
+  font-size: 14px;
+  color: #111827;
+  background: #ffffff;
+}
+
+/* =========================================================
+   MODAL CART
+========================================================= */
+
+
+.kids-modal-cart {
+  width: 100%;
+
+  height: 48px;
+
+  margin-top: 25px;
+
+  border: none;
+  border-radius: 3px;
+
+  background: #101828;
+  color: #ffffff;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  letter-spacing: 1px;
+
+  cursor: pointer;
+
+  transition: all 0.25s ease;
+}
+
+.kids-modal-cart:hover {
+  background: #ffd000;
+  color: #101828;
+}
+
+/* =========================================================
+   TABLET
+========================================================= */
+
+@media (max-width: 1100px) {
+
+  .kids-container {
+    padding: 0 40px;
+  }
+
+  .kids-products-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .kids-product-image {
+    height: 380px;
+  }
+
+  .kids-modal {
+    max-width: 750px;
+  }
+
+  .kids-modal-image {
+    height: 500px;
+  }
+
+  .kids-modal-details {
+    padding: 40px 30px;
+  }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 750px) {
+
+  .kids-container {
+    padding: 0 25px;
+  }
+
+  .kids-products-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px 15px;
+  }
+
+  .kids-product-image {
+    height: 320px;
+  }
+
+  .kids-hero h1 {
+    font-size: 32px;
+  }
+
+  .kids-section-header {
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .kids-price-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .kids-cart-btn {
+    width: 100%;
+  }
+
+  /* MODAL */
+
+  .kids-modal {
+    grid-template-columns: 1fr;
+
+    max-width: 480px;
+
+    max-height: 90vh;
+
+    overflow-y: auto;
+  }
+
+  .kids-modal-image {
+    height: 360px;
+  }
+
+  .kids-modal-details {
+    padding: 30px 25px 35px;
+  }
+
+  .kids-modal-details h2 {
+    font-size: 23px;
+  }
+}
+
+/* =========================================================
+   SMALL MOBILE
+========================================================= */
+
+@media (max-width: 500px) {
+
+  .kids-container {
+    padding: 0 18px;
+  }
+
+  .kids-products-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .kids-product-image {
+    height: 430px;
+  }
+
+  .kids-section-header {
+    flex-direction: column;
+  }
+
+  .kids-section-header select {
+    width: 100%;
+  }
+
+  .kids-hero {
+    padding: 50px 0;
+  }
+
+  .kids-hero h1 {
+    font-size: 29px;
+  }
+
+  .kids-hero p {
+    font-size: 14px;
+  }
+
+  /* KIDS OPTIONS */
+
+  .kids-options {
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+  }
+
+  .kids-option-group label {
+    font-size: 13px;
+    margin-bottom: 5px;
+  }
+
+  .kids-option-group select {
+    height: 38px;
+    min-height: 38px;
+    font-size: 13px;
+    padding: 0 7px;
+  }
+
+  /* MODAL */
+
+  .kids-modal-overlay {
+    padding: 15px;
+  }
+
+  .kids-modal-image {
+    height: 320px;
+  }
+
+  .kids-modal-details {
+    padding: 25px 20px 30px;
+  }
+
+  .kids-modal-details h2 {
+    font-size: 21px;
+  }
+}
+
+/* =========================================================
+   BUTTON FONT
+========================================================= */
+
+.kids-page button {
+  font-family: inherit;
+}
+
+/* =========================================================
+   MODAL SCROLLBAR
+========================================================= */
+
+.kids-modal::-webkit-scrollbar {
+  width: 6px;
+}
+
+.kids-modal::-webkit-scrollbar-track {
+  background: #f5f5f5;
+}
+
+.kids-modal::-webkit-scrollbar-thumb {
+  background: #aaaaaa;
+  border-radius: 10px;
+}
+
+
+.accessories-wishlist {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 37px;
+  height: 37px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.96);
+  color: #222222;
+  font-size: 18px;
+  cursor: pointer;
+  z-index: 4;
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.08);
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.accessories-wishlist:hover {
+  transform: scale(1.08);
+  background: #182236;
+  color: #ffffff;
+}
+
+.accessories-wishlist.wishlist-active {
+  color: #e63946;
+}
+
+.accessories-wishlist.wishlist-active:hover {
+  color: #ffffff;
+}

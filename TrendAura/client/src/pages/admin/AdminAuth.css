@@ -1,0 +1,372 @@
+/* =========================================
+   ADMIN AUTH PAGE
+========================================= */
+
+.admin-auth-page {
+  min-height: 100vh;
+  width: 100%;
+  background: #f7f8fa;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  padding: 40px 20px;
+
+  box-sizing: border-box;
+
+  font-family:
+    Arial,
+    Helvetica,
+    sans-serif;
+}
+
+
+/* =========================================
+   CARD
+========================================= */
+
+.admin-auth-card {
+  width: 100%;
+  max-width: 440px;
+
+  background: #ffffff;
+
+  padding: 38px 42px;
+
+  border-radius: 16px;
+
+  box-shadow:
+    0 15px 45px rgba(
+      0,
+      0,
+      0,
+      0.08
+    );
+
+  box-sizing: border-box;
+
+  text-align: center;
+}
+
+
+/* REGISTER CARD */
+
+.admin-register-card {
+  max-width: 500px;
+}
+
+
+/* =========================================
+   LOGO
+========================================= */
+
+.admin-logo-box {
+  width: 90px;
+  height: 75px;
+
+  margin: 0 auto 8px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-logo-box img {
+  width: 75px;
+  height: auto;
+
+  object-fit: contain;
+}
+
+
+/* =========================================
+   SHIELD
+========================================= */
+
+.admin-shield {
+  width: 45px;
+  height: 45px;
+
+  margin: 5px auto 15px;
+
+  border-radius: 50%;
+
+  background: #fff7dc;
+
+  color: #d9a300;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 21px;
+}
+
+
+/* =========================================
+   TITLE
+========================================= */
+
+.admin-auth-card h1 {
+  margin: 0;
+
+  color: #17243a;
+
+  font-size: 27px;
+
+  font-weight: 700;
+}
+
+.admin-auth-subtitle {
+  margin: 8px 0 25px;
+
+  color: #777;
+
+  font-size: 13px;
+}
+
+
+/* =========================================
+   INPUT
+========================================= */
+
+.admin-input-group {
+  width: 100%;
+  height: 50px;
+
+  border: 2px solid #e1e1e1;
+
+  border-radius: 9px;
+
+  display: flex;
+  align-items: center;
+
+  margin-bottom: 14px;
+
+  padding: 0 14px;
+
+  box-sizing: border-box;
+
+  background: #fff;
+
+  transition: 0.2s;
+}
+
+.admin-input-group:focus-within {
+  border-color: #dba500;
+}
+
+.admin-input-group > svg {
+  color: #8b8b8b;
+
+  font-size: 18px;
+
+  flex-shrink: 0;
+}
+
+.admin-input-group input {
+  flex: 1;
+
+  height: 100%;
+
+  border: none;
+
+  outline: none;
+
+  padding: 0 11px;
+
+  font-size: 13px;
+
+  color: #17243a;
+
+  background: transparent;
+}
+
+.admin-input-group input::placeholder {
+  color: #929292;
+}
+
+
+/* =========================================
+   TWO INPUTS
+========================================= */
+
+.admin-two-inputs {
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 12px;
+}
+
+
+/* =========================================
+   EYE BUTTON
+========================================= */
+
+.admin-eye-btn {
+  border: none;
+
+  background: transparent;
+
+  cursor: pointer;
+
+  padding: 4px;
+
+  display: flex;
+
+  align-items: center;
+
+  color: #777;
+
+  font-size: 17px;
+}
+
+.admin-eye-btn:hover {
+  color: #17243a;
+}
+
+
+/* =========================================
+   ERROR
+========================================= */
+
+.admin-error {
+  background: #fff0f0;
+
+  color: #dc3030;
+
+  border: 1px solid #ffcaca;
+
+  border-radius: 6px;
+
+  padding: 10px;
+
+  margin-bottom: 15px;
+
+  font-size: 12px;
+}
+
+
+/* =========================================
+   LOGIN BUTTON
+========================================= */
+
+.admin-login-btn {
+  width: 100%;
+
+  height: 50px;
+
+  border: none;
+
+  border-radius: 8px;
+
+  background: #152943;
+
+  color: #ffffff;
+
+  font-size: 13px;
+
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: 0.2s;
+}
+
+.admin-login-btn:hover {
+  background: #0e1e32;
+
+  transform: translateY(-1px);
+}
+
+.admin-login-btn:disabled {
+  opacity: 0.65;
+
+  cursor: not-allowed;
+
+  transform: none;
+}
+
+
+/* =========================================
+   REGISTER TEXT
+========================================= */
+
+.admin-register-text {
+  margin-top: 22px;
+
+  color: #777;
+
+  font-size: 13px;
+}
+
+.admin-register-text a {
+  color: #d39b00;
+
+  font-weight: 700;
+
+  text-decoration: none;
+
+  margin-left: 5px;
+}
+
+.admin-register-text a:hover {
+  text-decoration: underline;
+}
+
+
+/* =========================================
+   BACK LINK
+========================================= */
+
+.admin-back-link {
+  margin-top: 18px;
+
+  padding-top: 16px;
+
+  border-top: 1px solid #eeeeee;
+}
+
+.admin-back-link a {
+  color: #172943;
+
+  text-decoration: none;
+
+  font-size: 12px;
+
+  font-weight: 600;
+}
+
+.admin-back-link a:hover {
+  color: #d39b00;
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 600px) {
+
+  .admin-auth-page {
+    padding: 20px 15px;
+  }
+
+  .admin-auth-card {
+    padding: 30px 22px;
+
+    border-radius: 12px;
+  }
+
+  .admin-auth-card h1 {
+    font-size: 24px;
+  }
+
+  .admin-two-inputs {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+}

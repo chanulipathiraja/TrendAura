@@ -1,0 +1,219 @@
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+
+import {
+  FiHome,
+  FiUsers,
+  FiPackage,
+  FiShoppingBag,
+  FiShoppingCart,
+  FiHeart,
+  FiRefreshCw,
+  FiStar,
+  FiSettings,
+  FiLogOut,
+} from "react-icons/fi";
+
+import "./AdminLayout.css";
+
+function AdminLayout() {
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    localStorage.removeItem("admin");
+    localStorage.removeItem("adminToken");
+
+    navigate("/admin/login");
+  };
+
+  const navClass = ({ isActive }) =>
+    `admin-nav-link ${isActive ? "active" : ""}`;
+
+  return (
+    <div className="admin-layout">
+
+      {/* =====================================================
+          SIDEBAR
+      ===================================================== */}
+
+      <aside className="admin-sidebar">
+
+        {/* LOGO */}
+
+        <div className="admin-logo-section">
+
+          <div className="admin-logo-box">
+
+            <img
+              src="/logo.png"
+              alt="TrendAura"
+              onError={(e) => {
+                e.currentTarget.style.display = "none";
+              }}
+            />
+
+            <span className="admin-logo-fallback">
+              T
+            </span>
+
+          </div>
+
+          <div className="admin-brand">
+            <h2>TrendAura</h2>
+            <span>ADMIN PANEL</span>
+          </div>
+
+        </div>
+
+        {/* DIVIDER */}
+
+        <div className="admin-sidebar-divider"></div>
+
+
+        {/* =================================================
+            NAVIGATION
+        ================================================= */}
+
+        <nav className="admin-navigation">
+
+          {/* DASHBOARD */}
+
+          <NavLink
+            to="/admin"
+            end
+            className={navClass}
+          >
+            <FiHome />
+            <span>Dashboard</span>
+          </NavLink>
+
+
+          {/* USERS */}
+
+          <NavLink
+            to="/admin/customers"
+            className={navClass}
+          >
+            <FiUsers />
+            <span>Users</span>
+          </NavLink>
+
+
+          {/* PRODUCTS */}
+
+          <NavLink
+            to="/admin/products"
+            className={navClass}
+          >
+            <FiPackage />
+            <span>Products</span>
+          </NavLink>
+
+
+          {/* ORDERS */}
+
+          <NavLink
+            to="/admin/orders"
+            className={navClass}
+          >
+            <FiShoppingBag />
+            <span>Orders</span>
+          </NavLink>
+
+
+          {/* =================================================
+              RETURNS
+          ================================================= */}
+
+          <NavLink
+            to="/admin/returns"
+            className={navClass}
+          >
+            <FiRefreshCw />
+            <span>Returns</span>
+          </NavLink>
+
+
+          {/* CART */}
+
+          <NavLink
+            to="/admin/cart"
+            className={navClass}
+          >
+            <FiShoppingCart />
+            <span>Cart</span>
+          </NavLink>
+
+
+          {/* WISHLIST */}
+
+          <NavLink
+            to="/admin/wishlist"
+            className={navClass}
+          >
+            <FiHeart />
+            <span>Wishlist</span>
+          </NavLink>
+
+
+          {/* REVIEWS */}
+
+          <NavLink
+            to="/admin/reviews"
+            className={navClass}
+          >
+            <FiStar />
+            <span>Reviews</span>
+          </NavLink>
+
+
+          {/* SETTINGS */}
+
+          <NavLink
+            to="/admin/settings"
+            className={navClass}
+          >
+            <FiSettings />
+            <span>Settings</span>
+          </NavLink>
+
+        </nav>
+
+
+        {/* =================================================
+            LOGOUT
+        ================================================= */}
+
+        <div className="admin-sidebar-bottom">
+
+          <button
+            className="admin-logout-button"
+            onClick={handleLogout}
+          >
+            <FiLogOut />
+            <span>Logout</span>
+          </button>
+
+        </div>
+
+      </aside>
+
+
+      {/* =====================================================
+          MAIN CONTENT
+      ===================================================== */}
+
+      <div className="admin-main">
+
+        <main className="admin-content">
+
+          <Outlet />
+
+        </main>
+
+      </div>
+
+    </div>
+  );
+}
+
+export default AdminLayout;
