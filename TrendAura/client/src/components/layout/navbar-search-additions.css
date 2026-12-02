@@ -1,0 +1,74 @@
+
+/* Navbar search dropdown layout fix */
+
+.navbar .navbar-container {
+  position: relative;
+}
+
+.navbar .search-box {
+  position: relative;
+  flex: 0 1 330px;
+  min-width: 240px;
+  overflow: visible;
+}
+
+.navbar .search-box input {
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.navbar .search-box > div {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: 0;
+  width: 100%;
+  min-width: 300px;
+  max-height: 420px;
+  overflow-y: auto;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 12px 35px rgba(15, 23, 42, 0.14);
+  z-index: 9999;
+}
+
+.navbar .search-box a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  white-space: normal;
+  text-decoration: none;
+  color: #111827;
+}
+
+.navbar .search-box a:hover {
+  background: #f8fafc;
+}
+
+.navbar .search-box img {
+  width: 48px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.navbar .search-box a span {
+  display: block;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 760px) {
+  .navbar .search-box {
+    width: 100%;
+    min-width: 0;
+    flex-basis: 100%;
+  }
+
+  .navbar .search-box > div {
+    min-width: 0;
+  }
+}

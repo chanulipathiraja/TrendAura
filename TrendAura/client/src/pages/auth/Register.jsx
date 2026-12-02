@@ -164,12 +164,18 @@ const Register = () => {
         "Enter a valid email address";
     }
 
-    // Password
+    // Strong Password Validation
     if (!formData.password) {
       newErrors.password = "Password is required";
-    } else if (formData.password.length < 6) {
+    } else if (
+      formData.password.length < 8 ||
+      !/[A-Z]/.test(formData.password) ||
+      !/[a-z]/.test(formData.password) ||
+      !/[0-9]/.test(formData.password) ||
+      !/[^A-Za-z0-9\s]/.test(formData.password)
+    ) {
       newErrors.password =
-        "Password must contain at least 6 characters";
+        "Please create a strong password using all the requirements below";
     }
 
     // Confirm Password
@@ -294,6 +300,20 @@ const Register = () => {
       setLoading(false);
     }
   };
+
+  // Password strength checks (live feedback)
+  const passwordChecks = {
+    length: formData.password.length >= 8,
+    uppercase: /[A-Z]/.test(formData.password),
+    lowercase: /[a-z]/.test(formData.password),
+    number: /[0-9]/.test(formData.password),
+    special: /[^A-Za-z0-9\s]/.test(formData.password),
+  };
+
+  const isStrongPassword = Object.values(passwordChecks).every(Boolean);
+  const passwordsMatch =
+    formData.confirmPassword.length > 0 &&
+    formData.password === formData.confirmPassword;
 
   return (
     <div className="register-page">
@@ -635,6 +655,44 @@ const Register = () => {
               </span>
             )}
 
+            {formData.password.length > 0 && (
+              <div
+                className="password-requirements"
+                style={{
+                  marginTop: "8px",
+                  padding: "10px 12px",
+                  borderRadius: "8px",
+                  background: "#f8f9fa",
+                  fontSize: "12px",
+                  lineHeight: "1.8",
+                }}
+              >
+                <div
+                  style={{
+                    fontWeight: 600,
+                    marginBottom: "4px",
+                    color: isStrongPassword ? "#16803c" : "#666",
+                  }}
+                >
+                  {isStrongPassword ? "✓ Strong Password" : "Password requirements"}
+                </div>
+                {[
+                  [passwordChecks.length, "At least 8 characters"],
+                  [passwordChecks.uppercase, "One uppercase letter (A-Z)"],
+                  [passwordChecks.lowercase, "One lowercase letter (a-z)"],
+                  [passwordChecks.number, "One number (0-9)"],
+                  [passwordChecks.special, "One special character (e.g. @, #, !)"],
+                ].map(([passed, label]) => (
+                  <div
+                    key={label}
+                    style={{ color: passed ? "#16803c" : "#777" }}
+                  >
+                    {passed ? "✓" : "○"} {label}
+                  </div>
+                ))}
+              </div>
+            )}
+
           </div>
 
 
@@ -689,6 +747,19 @@ const Register = () => {
             {errors.confirmPassword && (
               <span className="field-error">
                 {errors.confirmPassword}
+              </span>
+            )}
+
+            {formData.confirmPassword.length > 0 && (
+              <span
+                style={{
+                  display: "block",
+                  marginTop: "6px",
+                  fontSize: "12px",
+                  color: passwordsMatch ? "#16803c" : "#d93025",
+                }}
+              >
+                {passwordsMatch ? "✓ Passwords match" : "✗ Passwords do not match"}
               </span>
             )}
 

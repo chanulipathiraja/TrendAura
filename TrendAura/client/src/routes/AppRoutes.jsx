@@ -59,7 +59,7 @@ import Reviews from "../pages/admin/Reviews";
 import Settings from "../pages/admin/Settings";
 
 // ADMIN CART + WISHLIST
-import AdminCart from "../pages/admin/Cart";
+
 import AdminWishlist from "../pages/admin/Wishlist";
 
 // =====================================================
@@ -182,10 +182,7 @@ function AppRoutes() {
 
         {/* ================= CART ================= */}
 
-        <Route
-          path="cart"
-          element={<AdminCart />}
-        />
+        
 
 
         {/* ================= WISHLIST ================= */}

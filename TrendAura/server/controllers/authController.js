@@ -773,19 +773,93 @@ const updateProfile = async (req, res) => {
   }
 };
 
+// =====================================================
+// GET ALL CUSTOMERS - ADMIN
+// =====================================================
+
+const getCustomers = async (req, res) => {
+  try {
+    const customers = await User.findAll({
+      where: {
+        role: "customer",
+      },
+
+      attributes: {
+        exclude: ["password"],
+      },
+
+      order: [["id", "DESC"]],
+    });
+
+    return res.status(200).json({
+      success: true,
+      customers,
+    });
+  } catch (error) {
+    console.error("Get Customers Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to load customers.",
+      error: error.message,
+    });
+  }
+};
+
+
+// =====================================================
+// DELETE CUSTOMER - ADMIN
+// =====================================================
+
+const deleteCustomer = async (req, res) => {
+  try {
+    const customerId = req.params.id;
+
+    const customer = await User.findByPk(customerId);
+
+    if (!customer) {
+      return res.status(404).json({
+        success: false,
+        message: "Customer not found.",
+      });
+    }
+
+    if (customer.role !== "customer") {
+      return res.status(400).json({
+        success: false,
+        message: "Only customer accounts can be deleted.",
+      });
+    }
+
+    await customer.destroy();
+
+    return res.status(200).json({
+      success: true,
+      message: "Customer deleted successfully.",
+    });
+  } catch (error) {
+    console.error("Delete Customer Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Unable to delete customer.",
+      error: error.message,
+    });
+  }
+};
+
 
 // =====================================================
 // EXPORT
 // =====================================================
 
 module.exports = {
-
   register,
-
   login,
-
   getProfile,
-
   updateProfile,
 
+  // Customer Management
+  getCustomers,
+  deleteCustomer,
 };

@@ -3,7 +3,52 @@ import { Link, useNavigate } from "react-router-dom";
 import "./Cart.css";
 
 const API_BASE_URL = "http://localhost:5000";
-const CART_KEY = "cart";
+
+// Cart storage key is calculated here, so no extra cartStorage.js import is needed.
+const getUserCartKey = () => {
+  const token = localStorage.getItem("token");
+  if (!token) return "cart_guest";
+
+  let tokenUserId = null;
+  try {
+    const encoded = token.split(".")[1];
+    if (encoded) {
+      const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+      const payload = JSON.parse(
+        decodeURIComponent(
+          Array.from(atob(base64), (char) =>
+            "%" + char.charCodeAt(0).toString(16).padStart(2, "0")
+          ).join("")
+        )
+      );
+      tokenUserId =
+        payload?.user_id ?? payload?.userId ?? payload?.id ?? payload?.sub;
+    }
+  } catch {
+    tokenUserId = null;
+  }
+
+  let user = null;
+  for (const key of ["user", "currentUser", "userData"]) {
+    try {
+      user = JSON.parse(localStorage.getItem(key) || "null");
+      if (user) break;
+    } catch {
+      user = null;
+    }
+  }
+
+  const userId =
+    tokenUserId ??
+    user?.user_id ??
+    user?.userId ??
+    user?.id ??
+    user?.customer_id;
+
+  return userId != null
+    ? `cart_user_${String(userId)}`
+    : `cart_token_${token}`;
+};
 
 const getImageUrl = (item) => {
   const value = item?.image || item?.main_image || item?.thumbnail;
@@ -28,9 +73,49 @@ const normalizeCart = (items) => {
   }));
 };
 
-const readCart = () => {
+const readCart = (storageKey = getUserCartKey()) => {
   try {
-    return normalizeCart(JSON.parse(localStorage.getItem(CART_KEY) || "[]"));
+    const saved = normalizeCart(JSON.parse(localStorage.getItem(storageKey) || "[]"));
+
+    // Compatibility with product pages that still save to the old shared "cart" key.
+    // Move those items into the active account's cart, then delete the shared key.
+    // This prevents the Cart page from ignoring newly-added products.
+    let legacy = [];
+    try {
+      legacy = normalizeCart(JSON.parse(localStorage.getItem("cart") || "[]"));
+    } catch {
+      legacy = [];
+    }
+
+    if (legacy.length) {
+      const merged = [...saved];
+      legacy.forEach((legacyItem) => {
+        const matchIndex = merged.findIndex((item) =>
+          String(item.cartKey) === String(legacyItem.cartKey) ||
+          (
+            String(item.product_id ?? item.id) === String(legacyItem.product_id ?? legacyItem.id) &&
+            String(item.color || "") === String(legacyItem.color || "") &&
+            String(item.size || "") === String(legacyItem.size || "")
+          )
+        );
+
+        if (matchIndex >= 0) {
+          merged[matchIndex] = {
+            ...merged[matchIndex],
+            quantity: Math.max(1, Number(merged[matchIndex].quantity || 1)) +
+              Math.max(1, Number(legacyItem.quantity || 1)),
+          };
+        } else {
+          merged.push(legacyItem);
+        }
+      });
+
+      localStorage.setItem(storageKey, JSON.stringify(merged));
+      localStorage.removeItem("cart");
+      return merged;
+    }
+
+    return saved;
   } catch (error) {
     console.error("Unable to read cart:", error);
     return [];
@@ -39,7 +124,8 @@ const readCart = () => {
 
 const Cart = () => {
   const navigate = useNavigate();
-  const [cartItems, setCartItems] = useState(readCart);
+  const [cartKey, setCartKey] = useState(getUserCartKey);
+  const [cartItems, setCartItems] = useState(() => readCart(getUserCartKey()));
 
   // Select all items initially so the order summary shows the cart total.
   const [selectedIds, setSelectedIds] = useState(
@@ -72,9 +158,9 @@ const Cart = () => {
 
   // Persist cart changes and notify Navbar.
   useEffect(() => {
-    localStorage.setItem(CART_KEY, JSON.stringify(cartItems));
+    localStorage.setItem(cartKey, JSON.stringify(cartItems));
     window.dispatchEvent(new Event("cartUpdated"));
-  }, [cartItems]);
+  }, [cartItems, cartKey]);
 
   // Keep selected IDs valid after removing items.
   useEffect(() => {
@@ -88,7 +174,15 @@ const Cart = () => {
   // Sync changes made by other tabs/components.
   useEffect(() => {
     const syncCart = () => {
-      const latest = readCart();
+      const latestKey = getUserCartKey();
+      if (latestKey !== cartKey) {
+        setCartKey(latestKey);
+        const accountCart = readCart(latestKey);
+        setCartItems(accountCart);
+        setSelectedIds(accountCart.map((item) => item.cartKey));
+        return;
+      }
+      const latest = readCart(cartKey);
       setCartItems(latest);
       setSelectedIds((previous) => {
         const keys = latest.map((item) => item.cartKey);
@@ -98,7 +192,7 @@ const Cart = () => {
     };
 
     const onStorage = (event) => {
-      if (event.key === CART_KEY) syncCart();
+      if (event.key === cartKey || event.key === "cart" || event.key === "user" || event.key === "currentUser") syncCart();
     };
 
     window.addEventListener("cartUpdated", syncCart);
@@ -106,6 +200,23 @@ const Cart = () => {
     return () => {
       window.removeEventListener("cartUpdated", syncCart);
       window.removeEventListener("storage", onStorage);
+    };
+  }, [cartKey]);
+
+  // React to login/logout and switch the visible cart to the correct account.
+  useEffect(() => {
+    const onAuthChanged = () => {
+      const nextKey = getUserCartKey();
+      setCartKey(nextKey);
+      const nextCart = readCart(nextKey);
+      setCartItems(nextCart);
+      setSelectedIds(nextCart.map((item) => item.cartKey));
+    };
+    window.addEventListener("authChanged", onAuthChanged);
+    window.addEventListener("storage", onAuthChanged);
+    return () => {
+      window.removeEventListener("authChanged", onAuthChanged);
+      window.removeEventListener("storage", onAuthChanged);
     };
   }, []);
 
@@ -143,7 +254,7 @@ const Cart = () => {
   const clearCart = () => {
     setCartItems([]);
     setSelectedIds([]);
-    localStorage.setItem(CART_KEY, "[]");
+    localStorage.setItem(cartKey, "[]");
     window.dispatchEvent(new Event("cartUpdated"));
   };
 

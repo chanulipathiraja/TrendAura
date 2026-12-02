@@ -20,33 +20,67 @@ function Customers() {
   const [selectedCustomer, setSelectedCustomer] = useState(null);
 
   // =====================================================
-  // LOAD CUSTOMERS
+  // LOAD CUSTOMERS FROM MYSQL DATABASE
   // =====================================================
+
+  const loadCustomers = async () => {
+    try {
+      const apiBase = (
+        import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+      ).replace(/\/$/, "");
+
+      // Backend endpoint should return { success: true, customers: [...] }
+      const response = await fetch(`${apiBase}/auth/customers`, {
+        method: "GET",
+        headers: {
+          Accept: "application/json",
+        },
+      });
+
+      const result = await response.json().catch(() => ({}));
+
+      if (!response.ok || result.success === false) {
+        throw new Error(
+          result.message || "Unable to load customers from the database."
+        );
+      }
+
+      const rows = Array.isArray(result)
+        ? result
+        : result.customers || result.users || result.data || [];
+
+      if (!Array.isArray(rows)) {
+        throw new Error("Customer API did not return a customer list.");
+      }
+
+      // Keep database column names and also map them to this page's existing UI fields.
+      const databaseCustomers = rows
+        .filter((customer) => String(customer.role || "customer").toLowerCase() === "customer")
+        .map((customer) => ({
+          ...customer,
+          id: customer.user_id ?? customer.id,
+          firstName: customer.first_name ?? customer.firstName ?? "",
+          lastName: customer.last_name ?? customer.lastName ?? "",
+          phone: customer.phone ?? customer.phoneNumber ?? "",
+          address: customer.address ?? "",
+          district: customer.district ?? customer.city ?? "",
+          status: customer.status ?? customer.account_status ?? "active",
+        }));
+
+      setCustomers(databaseCustomers);
+    } catch (error) {
+      console.error("Load Customers Error:", error);
+      setCustomers([]);
+      window.alert(
+        error.message ||
+          "Could not load customers. Please check the backend API."
+      );
+    }
+  };
 
   useEffect(() => {
     loadCustomers();
-
-    const handleStorage = () => {
-      loadCustomers();
-    };
-
-    window.addEventListener("storage", handleStorage);
-
-    return () => {
-      window.removeEventListener("storage", handleStorage);
-    };
   }, []);
-
-  const loadCustomers = () => {
-    const savedUsers =
-      JSON.parse(localStorage.getItem("users")) || [];
-
-    if (Array.isArray(savedUsers)) {
-      setCustomers(savedUsers);
-    } else {
-      setCustomers([]);
-    }
-  };
 
   // =====================================================
   // FILTER CUSTOMERS
@@ -82,9 +116,8 @@ function Customers() {
   // DELETE CUSTOMER
   // =====================================================
 
-  const handleDelete = (indexToDelete) => {
-    const customer =
-      filteredCustomers[indexToDelete];
+  const handleDelete = async (indexToDelete) => {
+    const customer = filteredCustomers[indexToDelete];
 
     if (!customer) return;
 
@@ -96,23 +129,48 @@ function Customers() {
 
     if (!confirmDelete) return;
 
-    const actualIndex = customers.findIndex(
-      (item) => item === customer
-    );
+    if (!customer.id) {
+      window.alert("Customer ID is missing. Cannot delete this customer.");
+      return;
+    }
 
-    if (actualIndex === -1) return;
+    try {
+      const apiBase = (
+        import.meta.env.VITE_API_URL || "http://localhost:5000/api"
+      ).replace(/\/$/, "");
 
-    const updatedCustomers =
-      customers.filter(
-        (_, index) => index !== actualIndex
+      const response = await fetch(
+        `${apiBase}/auth/customers/${customer.id}`,
+        {
+          method: "DELETE",
+          headers: {
+            Accept: "application/json",
+          },
+        }
       );
 
-    localStorage.setItem(
-      "users",
-      JSON.stringify(updatedCustomers)
-    );
+      const result = await response.json().catch(() => ({}));
 
-    setCustomers(updatedCustomers);
+      if (!response.ok || result.success === false) {
+        throw new Error(result.message || "Unable to delete customer.");
+      }
+
+      await loadCustomers();
+
+      if (
+        selectedCustomer &&
+        (selectedCustomer.id === customer.id ||
+          selectedCustomer.user_id === customer.id)
+      ) {
+        setSelectedCustomer(null);
+      }
+    } catch (error) {
+      console.error("Delete Customer Error:", error);
+      window.alert(
+        error.message ||
+          "Customer could not be deleted from the database."
+      );
+    }
   };
 
   // =====================================================

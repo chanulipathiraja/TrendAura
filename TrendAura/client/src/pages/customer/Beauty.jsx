@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   FiHeart,
   FiShoppingCart,
@@ -29,8 +29,23 @@ const normalizeOptions = (value) => {
   return [];
 };
 
+
+// Search text across the product fields used by the store catalogue.
+const matchesProductSearch = (product, query) => {
+  if (!query) return true;
+  const fields = [
+    product?.name, product?.product_name, product?.productName, product?.title,
+    product?.category_name, product?.categoryName, product?.category,
+    product?.brand_name, product?.brandName, product?.brand, product?.sku,
+    product?.description, product?.details,
+  ];
+  return fields.some((value) => String(value ?? "").toLowerCase().includes(query));
+};
+
 function Beauty() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const searchQuery = (searchParams.get("search") || "").trim().toLowerCase();
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -212,6 +227,26 @@ function Beauty() {
         0
     );
 
+  // Only products explicitly marked Active can be purchased.
+  const isProductActive = (p) => {
+    const status =
+      p?.status ??
+      p?.product_status ??
+      p?.productStatus ??
+      p?.is_active ??
+      p?.active ??
+      "";
+
+    if (typeof status === "boolean" || typeof status === "number") {
+      return status === true || status === 1;
+    }
+
+    return String(status).trim().toLowerCase() === "active";
+  };
+
+  const isProductPurchasable = (p) =>
+    isProductActive(p) && getStock(p) > 0;
+
   const getImage = (p) => {
 
     const image =
@@ -275,6 +310,8 @@ function Beauty() {
       });
     }
 
+    list = list.filter((product) => matchesProductSearch(product, searchQuery));
+
     if (sort === "price_low") {
       list.sort(
         (a, b) =>
@@ -295,13 +332,19 @@ function Beauty() {
 
     return list;
 
-  }, [products, sort]);
+  }, [products, sort, searchQuery]);
 
   // =====================================================
   // CART
   // =====================================================
 
   const addToCart = (product, quantityToAdd = 1) => {
+    // Block inactive products before writing to localStorage.
+    if (!isProductActive(product)) {
+      alert("This product is inactive and cannot be added to the cart.");
+      return false;
+    }
+
     const id = getId(product);
     const selected = selectedOptions[id] || {};
     const colors = normalizeOptions(product.colors ?? product.available_colors);
@@ -369,11 +412,11 @@ function Beauty() {
 
         await removeWishlist(wishlistId);
         await loadWishlist();
-        alert("Removed from wishlist!");
+        
       } else {
         await addToWishlist(productId, null, null);
         await loadWishlist();
-        alert("Added to wishlist successfully!");
+        
       }
     } catch (err) {
       console.error("BEAUTY WISHLIST UPDATE ERROR:", err);
@@ -648,6 +691,9 @@ function Beauty() {
                   const stock =
                     getStock(product);
 
+                  const purchasable =
+                    isProductPurchasable(product);
+
                   const image =
                     getImage(product);
 
@@ -709,7 +755,7 @@ function Beauty() {
                         )}
 
                         <span className="beauty-new-badge">NEW</span>
-                        <button type="button" className="beauty-quick-view-trigger" onClick={(e) => { e.stopPropagation(); openQuickView(product); }}>
+                        <button type="button" className="beauty-quick-view-trigger" onClick={(e) => { e.stopPropagation(); openProduct(product); }}>
                           <FiEye /> QUICK VIEW
                         </button>
 
@@ -819,15 +865,17 @@ function Beauty() {
                         </div>
 
                         <p>
-                          {stock > 0
-                            ? `In Stock (${stock})`
-                            : "Out of Stock"}
+                          {!isProductActive(product)
+                            ? "out of stock"
+                            : stock > 0
+                              ? `In Stock (${stock})`
+                              : "Out of Stock"}
                         </p>
 
                         <button
                           type="button"
                           className="beauty-add-to-cart-btn"
-                          disabled={stock <= 0}
+                          disabled={!purchasable}
                           onClick={() => addToCart(product)}
                         >
 
@@ -835,9 +883,11 @@ function Beauty() {
 
                           &nbsp;
 
-                          {stock > 0
-                            ? "Add to Cart"
-                            : "Out of Stock"}
+                          {!isProductActive(product)
+                            ? "out of stock"
+                            : stock > 0
+                              ? "Add to Cart"
+                              : "Out of Stock"}
 
                         </button>
 
@@ -885,8 +935,12 @@ function Beauty() {
                 <h3>Description</h3>
                 <p className="beauty-qv-description">{getDescription(quickViewProduct)}</p>
                 <div className="beauty-qv-divider" />
-                <p className={`beauty-qv-stock ${getStock(quickViewProduct) > 0 ? "in-stock" : "out-stock"}`}>
-                  {getStock(quickViewProduct) > 0 ? `✓ In Stock (${getStock(quickViewProduct)} available)` : "✕ Out of Stock"}
+                <p className={`beauty-qv-stock ${isProductPurchasable(quickViewProduct) ? "in-stock" : "out-stock"}`}>
+                  {!isProductActive(quickViewProduct)
+                    ? "✕ Unavailable"
+                    : getStock(quickViewProduct) > 0
+                      ? `✓ In Stock (${getStock(quickViewProduct)} available)`
+                      : "✕ Out of Stock"}
                 </p>
                 {(() => {
                   const id = getId(quickViewProduct);
@@ -905,8 +959,8 @@ function Beauty() {
                   <button type="button" onClick={() => setQuickViewQuantity((q) => Math.min(getStock(quickViewProduct), q + 1))} disabled={quickViewQuantity >= getStock(quickViewProduct)}><FiPlus /></button>
                 </div>
                 <div className="beauty-qv-actions">
-                  <button className="beauty-qv-add" disabled={getStock(quickViewProduct) <= 0} onClick={() => { if (addToCart(quickViewProduct, quickViewQuantity)) closeQuickView(); }}><FiShoppingCart /> Add to Cart</button>
-                  <button className="beauty-qv-buy" disabled={getStock(quickViewProduct) <= 0} onClick={() => { if (addToCart(quickViewProduct, quickViewQuantity)) { closeQuickView(); navigate("/checkout"); } }}>Buy Now</button>
+                  <button className="beauty-qv-add" disabled={!isProductPurchasable(quickViewProduct)} onClick={() => { if (addToCart(quickViewProduct, quickViewQuantity)) closeQuickView(); }}><FiShoppingCart /> Add to Cart</button>
+                  <button className="beauty-qv-buy" disabled={!isProductPurchasable(quickViewProduct)} onClick={() => { if (addToCart(quickViewProduct, quickViewQuantity)) { closeQuickView(); navigate("/checkout"); } }}>Buy Now</button>
                 </div>
                 <div className="beauty-qv-benefits">
                   <div><FiTruck /><span><strong>Fast Delivery</strong><small>Islandwide delivery</small></span></div>

@@ -15,7 +15,13 @@ import {
 
 import WishlistButton from "../../components/WishlistButton";
 
-import { useNavigate } from "react-router-dom";
+import {
+  getWishlist,
+  addToWishlist,
+  removeWishlist,
+} from "../../services/wishlistService";
+
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import "./Women.css";
 
@@ -177,13 +183,48 @@ const getProductId = (product) => {
   );
 };
 
+// Products marked inactive/disabled by the admin cannot be purchased.
+const isProductActive = (product) => {
+  const rawStatus =
+    product?.status ??
+    product?.product_status ??
+    product?.productStatus ??
+    product?.is_active ??
+    product?.active;
+
+  // Keep compatibility with older API records that do not include a status.
+  if (rawStatus === undefined || rawStatus === null || rawStatus === "") {
+    return true;
+  }
+
+  if (rawStatus === false || rawStatus === 0) return false;
+
+  const status = String(rawStatus).trim().toLowerCase();
+  return !["inactive", "disabled", "unavailable", "false", "0", "off"].includes(status);
+};
+
 /* =========================================================
    COMPONENT
 ========================================================= */
 
+
+// Search text across the product fields used by the store catalogue.
+const matchesProductSearch = (product, query) => {
+  if (!query) return true;
+  const fields = [
+    product?.name, product?.product_name, product?.productName, product?.title,
+    product?.category_name, product?.categoryName, product?.category,
+    product?.brand_name, product?.brandName, product?.brand, product?.sku,
+    product?.description, product?.details,
+  ];
+  return fields.some((value) => String(value ?? "").toLowerCase().includes(query));
+};
+
 function Women() {
   const navigate =
     useNavigate();
+  const [searchParams] = useSearchParams();
+  const searchQuery = (searchParams.get("search") || "").trim().toLowerCase();
 
   /* =======================================================
      STATES
@@ -202,19 +243,10 @@ function Women() {
     useState("latest");
 
   const [wishlist, setWishlist] =
-    useState(() => {
-      try {
-        return (
-          JSON.parse(
-            localStorage.getItem(
-              "wishlist"
-            )
-          ) || []
-        );
-      } catch {
-        return [];
-      }
-    });
+    useState([]);
+
+  const [wishlistLoading, setWishlistLoading] =
+    useState(false);
 
   const [cart, setCart] =
     useState(() => {
@@ -449,6 +481,7 @@ function Women() {
 
   useEffect(() => {
     loadProducts();
+    loadWishlist();
   }, []);
 
   /* =======================================================
@@ -457,9 +490,9 @@ function Women() {
 
   const sortedProducts =
     useMemo(() => {
-      const list = [
-        ...products,
-      ];
+      const list = [...products].filter((product) =>
+        matchesProductSearch(product, searchQuery)
+      );
 
       if (
         sortBy === "price-low"
@@ -513,6 +546,7 @@ function Women() {
     }, [
       products,
       sortBy,
+      searchQuery,
     ]);
 
   /* =======================================================
@@ -542,6 +576,11 @@ function Women() {
   const handleAddToCart = (
     product
   ) => {
+    if (!isProductActive(product)) {
+      alert("This product is currently unavailable.");
+      return;
+    }
+
     const productId =
       getProductId(product);
 
@@ -681,86 +720,101 @@ function Women() {
      WISHLIST
   ======================================================= */
 
-  const handleWishlist = (
-    product
-  ) => {
-    const productId =
-      getProductId(product);
+  /* =======================================================
+     LOAD CUSTOMER WISHLIST FROM DATABASE
+  ======================================================= */
 
-    const existingWishlist =
-      JSON.parse(
-        localStorage.getItem(
-          "wishlist"
-        )
-      ) || [];
+  const loadWishlist = async () => {
+    const token = localStorage.getItem("token");
 
-    const wishlistKey =
-      `women-${productId}`;
-
-    const exists =
-      existingWishlist.some(
-        (item) =>
-          item.wishlistKey ===
-            wishlistKey ||
-          (
-            item.id ===
-              productId &&
-            !item.wishlistKey
-          )
-      );
-
-    let updatedWishlist;
-
-    if (exists) {
-      updatedWishlist =
-        existingWishlist.filter(
-          (item) =>
-            item.wishlistKey !==
-              wishlistKey &&
-            !(
-              item.id ===
-                productId &&
-              !item.wishlistKey
-            )
-        );
-    } else {
-      updatedWishlist = [
-        ...existingWishlist,
-        {
-          ...product,
-          wishlistKey,
-        },
-      ];
+    if (!token) {
+      setWishlist([]);
+      return;
     }
 
-    localStorage.setItem(
-      "wishlist",
-      JSON.stringify(
-        updatedWishlist
-      )
-    );
+    try {
+      const data = await getWishlist();
 
-    setWishlist(
-      updatedWishlist
-    );
+      if (data?.success && Array.isArray(data.wishlist)) {
+        setWishlist(data.wishlist);
+      } else if (Array.isArray(data?.wishlist)) {
+        setWishlist(data.wishlist);
+      } else {
+        setWishlist([]);
+      }
+    } catch (err) {
+      console.error("WOMEN WISHLIST LOAD ERROR:", err);
+      setWishlist([]);
+    }
+  };
+
+  /* =======================================================
+     WISHLIST ADD / REMOVE - DATABASE SYNC
+  ======================================================= */
+
+  const handleWishlist = async (product) => {
+    const token = localStorage.getItem("token");
+
+    if (!token) {
+      alert("Please login to add products to your wishlist.");
+      navigate("/login");
+      return;
+    }
+
+    const productId = getProductId(product);
+
+    if (!productId) {
+      alert("Product ID not found.");
+      return;
+    }
+
+    if (wishlistLoading) return;
+
+    try {
+      setWishlistLoading(true);
+
+      const existingItem = wishlist.find(
+        (item) =>
+          Number(item.product_id ?? item.productId ?? item.id) ===
+          Number(productId)
+      );
+
+      if (existingItem) {
+        const wishlistId =
+          existingItem.wishlist_id ?? existingItem.wishlistId ?? existingItem.id;
+
+        if (!wishlistId) {
+          throw new Error("Wishlist ID not found.");
+        }
+
+        await removeWishlist(wishlistId);
+      } else {
+        await addToWishlist(productId);
+      }
+
+      await loadWishlist();
+    } catch (err) {
+      console.error("WOMEN WISHLIST UPDATE ERROR:", err);
+
+      alert(
+        err.response?.data?.message ||
+        err.message ||
+        "Unable to update wishlist."
+      );
+    } finally {
+      setWishlistLoading(false);
+    }
   };
 
   /* =======================================================
      IS WISHLISTED
   ======================================================= */
 
-  const isWishlisted = (
-    productId
-  ) => {
+  const isWishlisted = (productId) => {
     return wishlist.some(
       (item) =>
-        item.wishlistKey ===
-          `women-${productId}` ||
-        (
-          item.id ===
-            productId &&
-          !item.wishlistKey
-        )
+        Number(item.product_id ?? item.productId ?? item.id) ===
+        Number(productId)
     );
   };
 
@@ -1134,10 +1188,9 @@ function Women() {
                               : ""
                           }`}
                           onClick={() =>
-                            handleWishlist(
-                              product
-                            )
+                            handleWishlist(product)
                           }
+                          disabled={wishlistLoading}
                         >
                           <FiHeart
                             fill={
@@ -1193,7 +1246,9 @@ function Women() {
                             fontSize: "13px",
                             fontWeight: 600,
                             color:
-                              getProductStock(product) === 0
+                              !isProductActive(product)
+                                ? "#dc2626"
+                                : getProductStock(product) === 0
                                 ? "#dc2626"
                                 : getProductStock(product) !== null &&
                                   getProductStock(product) <= 5
@@ -1201,7 +1256,9 @@ function Women() {
                                 : "#15803d",
                           }}
                         >
-                          {getProductStock(product) === null
+                          {!isProductActive(product)
+                            ? "Out of stock"
+                            : getProductStock(product) === null
                             ? "Stock: Not available"
                             : getProductStock(product) === 0
                             ? "Out of stock"
@@ -1370,9 +1427,9 @@ function Women() {
                           <button
                             type="button"
                             className="women-cart-btn"
-                            disabled={getProductStock(product) === 0}
+                            disabled={!isProductActive(product) || getProductStock(product) === 0}
                             style={
-                              getProductStock(product) === 0
+                              !isProductActive(product) || getProductStock(product) === 0
                                 ? {
                                     opacity: 0.55,
                                     cursor: "not-allowed",
@@ -1387,7 +1444,9 @@ function Women() {
                           >
                             <FiShoppingBag />
 
-                            {getProductStock(product) === 0
+                            {!isProductActive(product)
+                              ? "Out of Stock"
+                              : getProductStock(product) === 0
                               ? "Out of Stock"
                               : "Add"}
                           </button>
@@ -1620,6 +1679,12 @@ function Women() {
               <button
                 type="button"
                 className="women-modal-cart"
+                disabled={!isProductActive(quickViewProduct) || getProductStock(quickViewProduct) === 0}
+                style={
+                  !isProductActive(quickViewProduct) || getProductStock(quickViewProduct) === 0
+                    ? { opacity: 0.55, cursor: "not-allowed" }
+                    : undefined
+                }
                 onClick={() =>
                   handleAddToCart(
                     quickViewProduct
@@ -1628,7 +1693,11 @@ function Women() {
               >
                 <FiShoppingBag />
 
-                ADD TO CART
+                {!isProductActive(quickViewProduct)
+                  ? "UNAVAILABLE"
+                  : getProductStock(quickViewProduct) === 0
+                  ? "OUT OF STOCK"
+                  : "ADD TO CART"}
               </button>
 
             </div>

@@ -46,6 +46,32 @@ function Checkout() {
 
   const navigate = useNavigate();
 
+  // Account-specific cart key; matches Cart.jsx without requiring another module.
+  const getUserCartKey = () => {
+    const token = localStorage.getItem("token");
+    if (!token) return "cart_guest";
+    let tokenUserId = null;
+    try {
+      const encoded = token.split(".")[1];
+      if (encoded) {
+        const base64 = encoded.replace(/-/g, "+").replace(/_/g, "/");
+        const payload = JSON.parse(decodeURIComponent(Array.from(atob(base64), (char) =>
+          "%" + char.charCodeAt(0).toString(16).padStart(2, "0")).join("")));
+        tokenUserId = payload?.user_id ?? payload?.userId ?? payload?.id ?? payload?.sub;
+      }
+    } catch { tokenUserId = null; }
+    let savedUser = null;
+    for (const key of ["user", "currentUser", "userData"]) {
+      try { savedUser = JSON.parse(localStorage.getItem(key) || "null"); if (savedUser) break; }
+      catch { savedUser = null; }
+    }
+    const userId = tokenUserId ?? savedUser?.user_id ?? savedUser?.userId ??
+      savedUser?.id ?? savedUser?.customer_id;
+    return userId != null ? `cart_user_${String(userId)}` : `cart_token_${token}`;
+  };
+  const cartStorageKey = getUserCartKey();
+
+
 
 
   /* =====================================================
@@ -104,11 +130,16 @@ function Checkout() {
 
 
 
-    const savedCart = JSON.parse(
-
-      localStorage.getItem("cart") || "[]"
-
-    );
+    let savedCart = [];
+    try {
+      const selectedCheckout = JSON.parse(localStorage.getItem("checkoutItems") || "null");
+      const accountCart = JSON.parse(localStorage.getItem(cartStorageKey) || "[]");
+      savedCart = Array.isArray(selectedCheckout) && selectedCheckout.length
+        ? selectedCheckout : accountCart;
+    } catch (error) {
+      console.error("Unable to load checkout cart:", error);
+      savedCart = [];
+    }
 
 
 
@@ -164,13 +195,8 @@ function Checkout() {
 
     setCart(updatedCart);
 
-    localStorage.setItem(
-
-      "cart",
-
-      JSON.stringify(updatedCart)
-
-    );
+    localStorage.setItem(cartStorageKey, JSON.stringify(updatedCart));
+    localStorage.setItem("checkoutItems", JSON.stringify(updatedCart));
 
     window.dispatchEvent(new Event("cartUpdated"));
   };
@@ -1277,8 +1303,14 @@ function Checkout() {
 
 
 
-      localStorage.removeItem("cart");
-
+      const fullAccountCart = JSON.parse(localStorage.getItem(cartStorageKey) || "[]");
+      const orderedKeys = new Set(cart.map((item) => getItemKey(item)));
+      const remainingCart = Array.isArray(fullAccountCart)
+        ? fullAccountCart.filter((item) => !orderedKeys.has(getItemKey(item)))
+        : [];
+      localStorage.setItem(cartStorageKey, JSON.stringify(remainingCart));
+      localStorage.removeItem("checkoutItems");
+      window.dispatchEvent(new Event("cartUpdated"));
       setCart([]);
 
 

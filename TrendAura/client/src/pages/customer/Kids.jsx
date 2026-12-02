@@ -4,7 +4,7 @@ import React, {
   useState,
 } from "react";
 
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import {
   FiHeart,
@@ -98,8 +98,23 @@ const normalizeOptions = (value) => {
    COMPONENT
 ========================================================= */
 
+
+// Search text across the product fields used by the store catalogue.
+const matchesProductSearch = (product, query) => {
+  if (!query) return true;
+  const fields = [
+    product?.name, product?.product_name, product?.productName, product?.title,
+    product?.category_name, product?.categoryName, product?.category,
+    product?.brand_name, product?.brandName, product?.brand, product?.sku,
+    product?.description, product?.details,
+  ];
+  return fields.some((value) => String(value ?? "").toLowerCase().includes(query));
+};
+
 function Kids() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const searchQuery = (searchParams.get("search") || "").trim().toLowerCase();
 
   /* =======================================================
      STATES
@@ -415,6 +430,26 @@ function Kids() {
     );
   };
 
+  // Only Active products can be purchased.
+  const isProductActive = (product) => {
+    const status =
+      product?.status ??
+      product?.product_status ??
+      product?.productStatus ??
+      product?.is_active ??
+      product?.active ??
+      "";
+
+    if (typeof status === "boolean" || typeof status === "number") {
+      return status === true || status === 1;
+    }
+
+    return String(status).trim().toLowerCase() === "active";
+  };
+
+  const isProductPurchasable = (product) =>
+    isProductActive(product) && getStock(product) > 0;
+
   const getImage = (product) => {
     const image =
       product.main_image ||
@@ -459,6 +494,8 @@ function Kids() {
         );
       }
     );
+
+    list = list.filter((product) => matchesProductSearch(product, searchQuery));
 
     /* ---------------------------------------------------
        PRICE LOW
@@ -511,7 +548,7 @@ function Kids() {
     }
 
     return list;
-  }, [products, sort]);
+  }, [products, sort, searchQuery]);
 
   /* =======================================================
      OPTION CHANGE
@@ -551,6 +588,11 @@ function Kids() {
     const sizes = normalizeOptions(product.sizes ?? product.available_sizes);
     const stock = getStock(product);
     const quantity = Math.max(1, Number(quantityOverride) || 1);
+
+    if (!isProductActive(product)) {
+      alert("This product is currently unavailable.");
+      return false;
+    }
 
     if (colors.length > 0 && !selected.color) {
       alert("Please select a color.");
@@ -678,7 +720,7 @@ function Kids() {
 
         await removeWishlist(wishlistId);
         await loadWishlist();
-        alert("Removed from wishlist!");
+        
       } else {
         const selected = selectedOptions[productId] || {};
         await addToWishlist(
@@ -687,7 +729,7 @@ function Kids() {
           selected.size || null
         );
         await loadWishlist();
-        alert("Added to wishlist successfully!");
+        
       }
     } catch (err) {
       console.error("KIDS WISHLIST UPDATE ERROR:", err);
@@ -981,6 +1023,12 @@ function Kids() {
                   const stock =
                     getStock(product);
 
+                  const active =
+                    isProductActive(product);
+
+                  const purchasable =
+                    active && stock > 0;
+
                   const image =
                     getImage(product);
 
@@ -1124,7 +1172,7 @@ function Kids() {
                           onClick={(e) => {
                             e.preventDefault();
                             e.stopPropagation();
-                            openQuickView(product);
+                            openProduct(product);
                           }}
                           style={{
                             position: "absolute",
@@ -1528,7 +1576,7 @@ function Kids() {
                               "13px",
 
                             color:
-                              stock > 0
+                              purchasable
                                 ? "#198754"
                                 : "#dc3545",
 
@@ -1536,9 +1584,11 @@ function Kids() {
                               "500",
                           }}
                         >
-                          {stock > 0
-                            ? `In Stock (${stock})`
-                            : "Out of Stock"}
+                          {!active
+                            ? "out of stock"
+                            : stock > 0
+                              ? `In Stock (${stock})`
+                              : "Out of Stock"}
                         </p>
 
                         {/* =========================================
@@ -1578,13 +1628,13 @@ function Kids() {
                               padding: "11px 16px",
                               border: "1px solid #111827",
                               borderRadius: "6px",
-                              background: stock > 0 ? "#111827" : "#d1d5db",
-                              color: stock > 0 ? "#ffffff" : "#6b7280",
+                              background: purchasable ? "#111827" : "#d1d5db",
+                              color: purchasable ? "#ffffff" : "#6b7280",
                               fontSize: "14px",
                               fontWeight: 600,
                               lineHeight: 1.2,
                               whiteSpace: "nowrap",
-                              cursor: stock > 0 ? "pointer" : "not-allowed",
+                              cursor: purchasable ? "pointer" : "not-allowed",
                               transition: "background .2s ease, color .2s ease, transform .2s ease",
                             }}
                             onMouseEnter={(e) => {
@@ -1594,16 +1644,18 @@ function Kids() {
                               }
                             }}
                             onMouseLeave={(e) => {
-                              e.currentTarget.style.background = stock > 0 ? "#111827" : "#d1d5db";
-                              e.currentTarget.style.color = stock > 0 ? "#ffffff" : "#6b7280";
+                              e.currentTarget.style.background = purchasable ? "#111827" : "#d1d5db";
+                              e.currentTarget.style.color = purchasable ? "#ffffff" : "#6b7280";
                             }}
                           >
 
                             <FiShoppingCart />
 
-                            {stock > 0
-                              ? "Add to Cart"
-                              : "Out of Stock"}
+                            {!active
+                              ? "out of stock"
+                              : stock > 0
+                                ? "Add to Cart"
+                                : "Out of Stock"}
 
                           </button>
 
@@ -1631,6 +1683,8 @@ function Kids() {
         const price = getPrice(product);
         const discount = getDiscount(product);
         const stock = getStock(product);
+        const active = isProductActive(product);
+        const purchasable = active && stock > 0;
         const colors = normalizeOptions(product.colors ?? product.available_colors);
         const sizes = normalizeOptions(product.sizes ?? product.available_sizes);
         const selected = selectedOptions[id] || {};
@@ -1778,8 +1832,8 @@ function Kids() {
                 </p>
                 <div style={{ height: "1px", background: "#e5e7eb", margin: "18px 0" }} />
 
-                <p style={{ margin: "0 0 18px", color: stock > 0 ? "#198754" : "#dc3545", fontSize: "14px", fontWeight: 700 }}>
-                  {stock > 0 ? `✓ In Stock (${stock} available)` : "Out of Stock"}
+                <p style={{ margin: "0 0 18px", color: purchasable ? "#198754" : "#dc3545", fontSize: "14px", fontWeight: 700 }}>
+                  {!active ? "Unavailable" : stock > 0 ? `✓ In Stock (${stock} available)` : "Out of Stock"}
                 </p>
 
                 {colors.length > 0 && (
@@ -1825,7 +1879,7 @@ function Kids() {
                       const added = addToCart(product, selected, quickViewQuantity, true);
                       if (added) closeQuickView();
                     }}
-                    style={{ minHeight: "44px", border: "none", borderRadius: "6px", background: "#111", color: "#fff", fontWeight: 700, cursor: stock > 0 ? "pointer" : "not-allowed" }}
+                    style={{ minHeight: "44px", border: "none", borderRadius: "6px", background: purchasable ? "#111" : "#d1d5db", color: purchasable ? "#fff" : "#6b7280", fontWeight: 700, cursor: purchasable ? "pointer" : "not-allowed" }}
                   >
                     <FiShoppingCart style={{ verticalAlign: "middle", marginRight: "7px" }} />
                     Add to Cart
@@ -1840,7 +1894,7 @@ function Kids() {
                         navigate("/checkout");
                       }
                     }}
-                    style={{ minHeight: "44px", border: "none", borderRadius: "6px", background: "#e8ad00", color: "#fff", fontWeight: 700, cursor: stock > 0 ? "pointer" : "not-allowed" }}
+                    style={{ minHeight: "44px", border: "none", borderRadius: "6px", background: purchasable ? "#e8ad00" : "#d1d5db", color: purchasable ? "#fff" : "#6b7280", fontWeight: 700, cursor: purchasable ? "pointer" : "not-allowed" }}
                   >
                     Buy Now
                   </button>

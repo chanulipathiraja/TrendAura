@@ -22,6 +22,9 @@ function Wishlist() {
     const [wishlist, setWishlist] =
         useState([]);
 
+    const [productCatalog, setProductCatalog] =
+        useState([]);
+
     const [search, setSearch] =
         useState("");
 
@@ -30,36 +33,68 @@ function Wishlist() {
 
 
     const loadWishlist = async () => {
-
         try {
-
             setLoading(true);
 
-            const data =
-                await getAllWishlists();
+            const wishlistResponse = await getAllWishlists();
+            const wishlistRows = Array.isArray(wishlistResponse?.wishlist)
+                ? wishlistResponse.wishlist
+                : Array.isArray(wishlistResponse?.data?.wishlist)
+                    ? wishlistResponse.data.wishlist
+                    : Array.isArray(wishlistResponse)
+                        ? wishlistResponse
+                        : [];
+            setWishlist(wishlistRows);
 
-            setWishlist(
-                Array.isArray(data.wishlist)
-                    ? data.wishlist
-                    : []
-            );
+            // Lookup live prices from the Admin Product Management API.
+            try {
+                const token = localStorage.getItem("token");
+                const response = await fetch(`${SERVER_URL}/api/products?limit=1000`, {
+                    method: "GET",
+                    cache: "no-store",
+                    headers: {
+                        "Content-Type": "application/json",
+                        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                    },
+                });
 
+                const payload = await response.json().catch(() => ({}));
+                if (!response.ok) {
+                    throw new Error(payload?.message || `Products API error (${response.status})`);
+                }
+
+                const extractProducts = (value, depth = 0) => {
+                    if (Array.isArray(value)) return value;
+                    if (!value || typeof value !== "object" || depth > 6) return [];
+
+                    for (const key of ["products", "data", "items", "rows", "results"]) {
+                        if (value[key] !== undefined) {
+                            const rows = extractProducts(value[key], depth + 1);
+                            if (rows.length || Array.isArray(value[key])) return rows;
+                        }
+                    }
+
+                    const rows = Object.values(value).filter((row) =>
+                        row && typeof row === "object" &&
+                        (row.product_id != null || row.productId != null || row.id != null)
+                    );
+                    if (rows.length) return rows;
+                    if (value.product_id != null || value.productId != null || value.id != null) {
+                        return [value];
+                    }
+                    return [];
+                };
+
+                setProductCatalog(extractProducts(payload));
+            } catch (priceError) {
+                console.warn("Wishlist catalog price lookup failed:", priceError);
+                setProductCatalog([]);
+            }
         } catch (error) {
-
-            console.error(
-                "Admin wishlist error:",
-                error
-            );
-
-            alert(
-                error.response?.data?.message ||
-                "Unable to load wishlist."
-            );
-
+            console.error("Admin wishlist error:", error);
+            alert(error.response?.data?.message || error.message || "Unable to load wishlist.");
         } finally {
-
             setLoading(false);
-
         }
     };
 
@@ -91,6 +126,44 @@ function Wishlist() {
         }
 
         return `${SERVER_URL}/uploads/products/${item.main_image}`;
+    };
+
+    const findCatalogProduct = (item) => {
+        const id = String(item.product_id ?? item.productId ?? item.id ?? "");
+        if (!id) return null;
+        return productCatalog.find((product) =>
+            String(product.product_id ?? product.productId ?? product.id ?? "") === id
+        ) || null;
+    };
+
+    const parsePrice = (...values) => {
+        for (const value of values) {
+            if (value === undefined || value === null || value === "") continue;
+            const number = Number(String(value).replace(/[^0-9.-]/g, ""));
+            if (Number.isFinite(number) && number >= 0) return number;
+        }
+        return null;
+    };
+
+    const getWishlistPrice = (item) => {
+        const product = findCatalogProduct(item);
+        const discount = parsePrice(
+            item.discount_price, item.discountPrice, item.sale_price, item.salePrice,
+            item.product_discount_price, item.discounted_price,
+            item.product?.discount_price, item.product?.discountPrice,
+            product?.discount_price, product?.discountPrice, product?.sale_price
+        );
+        const regular = parsePrice(
+            item.price, item.product_price, item.productPrice, item.unit_price,
+            item.original_price, item.originalPrice, item.product?.price,
+            item.product?.product_price, product?.price, product?.product_price,
+            product?.productPrice, product?.original_price
+        );
+
+        if (discount !== null && discount > 0) return discount;
+        if (regular !== null) return regular;
+        if (discount !== null) return discount;
+        return null;
     };
 
 
@@ -133,22 +206,14 @@ function Wishlist() {
         });
 
 
-    const totalValue =
-        wishlist.reduce(
-            (total, item) => {
+    const totalValue = wishlist.reduce((total, item) => {
+        const price = getWishlistPrice(item);
+        return total + (price ?? 0);
+    }, 0);
 
-                const price =
-                    Number(
-                        item.discount_price ||
-                        item.price ||
-                        0
-                    );
-
-                return total + price;
-
-            },
-            0
-        );
+    const itemsWithPrice = wishlist.filter(
+        (item) => getWishlistPrice(item) !== null
+    ).length;
 
 
     return (
@@ -261,8 +326,11 @@ function Wishlist() {
 
                         <strong>
                             Rs.{" "}
-                            {totalValue.toLocaleString()}
+                            {totalValue.toLocaleString("en-LK")}
                         </strong>
+                        <small className="wishlist-price-coverage">
+                            {itemsWithPrice} of {wishlist.length} items priced
+                        </small>
 
                     </div>
 
@@ -364,14 +432,6 @@ function Wishlist() {
 
                                     <th>
                                         PRICE
-                                    </th>
-
-                                    <th>
-                                        OPTIONS
-                                    </th>
-
-                                    <th>
-                                        DATE
                                     </th>
 
                                 </tr>
@@ -490,72 +550,11 @@ function Wishlist() {
                                                 <strong className="wishlist-price">
 
                                                     Rs.{" "}
-                                                    {Number(
-                                                        item.discount_price ||
-                                                        item.price ||
-                                                        0
-                                                    ).toLocaleString()}
+                                                    {getWishlistPrice(item) !== null
+                                                        ? getWishlistPrice(item).toLocaleString("en-LK")
+                                                        : "Price unavailable"}
 
                                                 </strong>
-
-                                            </td>
-
-
-                                            {/* OPTIONS */}
-
-                                            <td>
-
-                                                <div className="wishlist-options">
-
-                                                    {item.color && (
-
-                                                        <span>
-                                                            Color:{" "}
-                                                            <b>
-                                                                {
-                                                                    item.color
-                                                                }
-                                                            </b>
-                                                        </span>
-
-                                                    )}
-
-                                                    {item.size && (
-
-                                                        <span>
-                                                            Size:{" "}
-                                                            <b>
-                                                                {
-                                                                    item.size
-                                                                }
-                                                            </b>
-                                                        </span>
-
-                                                    )}
-
-                                                    {!item.color &&
-                                                        !item.size && (
-
-                                                            <span>
-                                                                —
-                                                            </span>
-
-                                                        )}
-
-                                                </div>
-
-                                            </td>
-
-
-                                            {/* DATE */}
-
-                                            <td>
-
-                                                {item.created_at
-                                                    ? new Date(
-                                                        item.created_at
-                                                    ).toLocaleDateString()
-                                                    : "—"}
 
                                             </td>
 

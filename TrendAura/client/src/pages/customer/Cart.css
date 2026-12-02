@@ -590,3 +590,149 @@
   }
 
 }
+
+
+
+/* =========================================================
+   RESPONSIVE REFINEMENTS - MOBILE LAYOUT
+   Existing cart functionality preserved
+========================================================= */
+
+.cart-page {
+  overflow-x: clip;
+}
+
+.cart-content,
+.cart-items,
+.cart-item,
+.cart-item-details {
+  min-width: 0;
+}
+
+.cart-item-details h3 {
+  overflow-wrap: anywhere;
+}
+
+.cart-summary {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .cart-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cart-summary {
+    position: static;
+  }
+}
+
+@media (max-width: 650px) {
+  .cart-top {
+    flex-wrap: wrap;
+  }
+
+  .cart-select-all {
+    flex-wrap: wrap;
+  }
+
+  .clear-cart-btn {
+    max-width: 100%;
+  }
+
+  .cart-item {
+    grid-template-columns: 20px 88px minmax(0, 1fr);
+    padding: 10px;
+    padding-right: 42px;
+    gap: 9px;
+  }
+
+  .cart-item-image {
+    width: 88px;
+    max-width: 100%;
+    height: 105px;
+  }
+
+  .cart-item-details {
+    align-self: center;
+  }
+
+  .cart-item-total {
+    display: none;
+  }
+
+  .remove-item-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 30px;
+    height: 30px;
+  }
+
+  .quantity-section {
+    gap: 6px;
+  }
+}
+
+@media (max-width: 420px) {
+  .cart-container {
+    padding: 0 10px;
+  }
+
+  .cart-shipping-bar {
+    padding: 10px 12px;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .cart-item {
+    grid-template-columns: 18px 72px minmax(0, 1fr);
+    gap: 7px;
+    padding: 9px;
+    padding-right: 37px;
+  }
+
+  .cart-item-image {
+    width: 72px;
+    height: 88px;
+  }
+
+  .cart-item-category {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+
+  .cart-item-details h3 {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .cart-item-price {
+    font-size: 12px;
+  }
+
+  .quantity-section > span {
+    display: none;
+  }
+
+  .quantity-control {
+    height: 28px;
+  }
+
+  .quantity-control button {
+    width: 25px;
+    height: 26px;
+  }
+
+  .quantity-control span {
+    width: 26px;
+  }
+
+  .cart-summary {
+    padding: 14px;
+  }
+
+  .summary-total strong {
+    font-size: 16px;
+  }
+}

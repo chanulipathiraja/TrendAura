@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import "./Returns.css";
+import "./returns.css";
 import { Link } from "react-router-dom";
 import {
   FiArrowLeft,
@@ -14,63 +14,7 @@ import {
   FiShoppingBag,
 } from "react-icons/fi";
 
-import "./returns.css";
-
-// ---------------------------------------------------------
-// MySQL product image URL helper
-// API order items should include p.image AS product_image.
-// Supports full URLs, uploads paths, and DB filename values.
-// ---------------------------------------------------------
-const API_ORIGIN = (
-  import.meta.env.VITE_API_URL || "http://localhost:5000/api"
-)
-  .replace(/\/api\/?$/i, "")
-  .replace(/\/$/, "");
-
-const resolveProductImage = (item) => {
-  const rawImage =
-    item?.product_image ||
-    item?.productImage ||
-    item?.main_image ||
-    item?.mainImage ||
-    item?.image ||
-    item?.img ||
-    item?.thumbnail ||
-    item?.image_url ||
-    item?.imageUrl ||
-    "";
-
-  if (!rawImage || typeof rawImage !== "string") return "";
-
-  const image = rawImage.trim().replace(/\\/g, "/");
-  if (!image) return "";
-
-  // Already a complete URL or browser-generated image.
-  if (/^(https?:|data:|blob:)/i.test(image)) return image;
-
-  // Backend static uploads: server.js serves server/uploads at /uploads.
-  if (/^\/?uploads\//i.test(image)) {
-    return `${API_ORIGIN}/${image.replace(/^\/+/, "")}`;
-  }
-
-  // DB stores only the uploaded image filename.
-  if (
-    !image.includes("/") &&
-    /\.(png|jpe?g|webp|gif|avif|svg)$/i.test(image)
-  ) {
-    return `${API_ORIGIN}/uploads/products/${encodeURIComponent(image)}`;
-  }
-
-  // Other absolute frontend/public paths remain unchanged.
-  if (image.startsWith("/")) return image;
-
-  // Relative uploads/products path stored without leading slash.
-  if (/^products\//i.test(image)) {
-    return `${API_ORIGIN}/uploads/${image}`;
-  }
-
-  return `/${image}`;
-};
+import "./OrderTracking.css";
 
 function Returns() {
   const [orders, setOrders] = useState([]);
@@ -84,14 +28,40 @@ function Returns() {
   ========================================= */
 
   useEffect(() => {
-    const savedOrders =
-      JSON.parse(localStorage.getItem("orders")) || [];
+    const loadCustomerOrders = () => {
+      try {
+        const savedOrders = JSON.parse(localStorage.getItem("orders") || "[]");
+        const savedReturns = JSON.parse(localStorage.getItem("returns") || "[]");
+        const currentUser = JSON.parse(localStorage.getItem("user") || "null");
 
-    const savedReturns =
-      JSON.parse(localStorage.getItem("returns")) || [];
+        // Keep only orders belonging to the signed-in customer when email is available.
+        const customerOrders = Array.isArray(savedOrders)
+          ? savedOrders.filter((order) => {
+              const orderEmail = String(order.email || order.customerEmail || "").toLowerCase();
+              const userEmail = String(currentUser?.email || "").toLowerCase();
+              return !userEmail || !orderEmail || orderEmail === userEmail;
+            })
+          : [];
 
-    setOrders(savedOrders);
-    setReturns(savedReturns);
+        setOrders(customerOrders);
+        setReturns(Array.isArray(savedReturns) ? savedReturns : []);
+      } catch (error) {
+        console.error("Unable to load order tracking data:", error);
+        setOrders([]);
+        setReturns([]);
+      }
+    };
+
+    loadCustomerOrders();
+    // LocalStorage is used by this current project flow; poll so admin updates
+    // in another tab are reflected on the customer's tracking page.
+    const refreshTimer = window.setInterval(loadCustomerOrders, 3000);
+    window.addEventListener("storage", loadCustomerOrders);
+
+    return () => {
+      window.clearInterval(refreshTimer);
+      window.removeEventListener("storage", loadCustomerOrders);
+    };
   }, []);
 
   /* =========================================
@@ -108,9 +78,142 @@ function Returns() {
   };
 
   const getProductImage = (item) => {
-    return resolveProductImage(item);
-  };
+    // TrendAura cart/checkout stores uploaded product images as filenames.
+    // Backend static images are served from http://localhost:5000/uploads/products/.
+    const imageValues = [
+      item?.image,
+      item?.img,
+      item?.productImage,
+      item?.product_image,
+      item?.imageUrl,
+      item?.imageURL,
+      item?.image_url,
+      item?.imagePath,
+      item?.image_path,
+      item?.thumbnail,
+      item?.thumbnailUrl,
+      item?.photo,
+      item?.picture,
+      item?.src,
+      item?.product?.image,
+      item?.product?.img,
+      item?.product?.productImage,
+      item?.product?.imageUrl,
+      item?.product?.imagePath,
+      Array.isArray(item?.images) ? item.images[0] : item?.images,
+      Array.isArray(item?.product?.images)
+        ? item.product.images[0]
+        : item?.product?.images,
+    ];
 
+    let raw = imageValues.find(
+      (value) => value !== undefined && value !== null && value !== ""
+    );
+
+    // If the order only saved product ID/name, find its image in cached catalog.
+    if (!raw) {
+      const catalogKeys = [
+        "products",
+        "allProducts",
+        "womenProducts",
+        "menProducts",
+        "kidsProducts",
+        "beautyProducts",
+        "accessoriesProducts",
+      ];
+
+      const orderProductId = String(
+        item?.productId ?? item?.product_id ?? item?.id ?? item?.product?.id ?? ""
+      );
+      const orderName = String(
+        item?.name ?? item?.productName ?? item?.title ?? item?.product?.name ?? ""
+      ).trim().toLowerCase();
+
+      for (const key of catalogKeys) {
+        let catalog = [];
+        try {
+          catalog = JSON.parse(localStorage.getItem(key) || "[]");
+        } catch {
+          catalog = [];
+        }
+        if (!Array.isArray(catalog)) continue;
+
+        const match = catalog.find((product) => {
+          const catalogId = String(
+            product?.productId ?? product?.product_id ?? product?.id ?? ""
+          );
+          const catalogName = String(
+            product?.name ?? product?.productName ?? product?.title ?? ""
+          ).trim().toLowerCase();
+          return (
+            (orderProductId && catalogId && orderProductId === catalogId) ||
+            (orderName && catalogName && orderName === catalogName)
+          );
+        });
+
+        if (match) {
+          raw =
+            match.image ??
+            match.img ??
+            match.productImage ??
+            match.imageUrl ??
+            match.imageURL ??
+            match.image_path ??
+            match.imagePath ??
+            (Array.isArray(match.images) ? match.images[0] : match.images);
+          if (raw) break;
+        }
+      }
+    }
+
+    if (!raw) return "";
+
+    let imagePath =
+      typeof raw === "string"
+        ? raw
+        : raw?.url || raw?.src || raw?.path || raw?.filename || raw?.image || "";
+
+    if (typeof imagePath !== "string" || !imagePath.trim()) return "";
+
+    imagePath = imagePath.trim().replace(/\\/g, "/");
+
+    // Keep absolute URL/data sources.
+    if (/^(https?:\/\/|data:image\/|blob:)/i.test(imagePath)) {
+      return imagePath;
+    }
+
+    const API_BASE_URL = "http://localhost:5000";
+    imagePath = imagePath.replace(/^\.\/+/, "").replace(/^\/+/, "");
+
+    // Express static uploads route used by the TrendAura backend.
+    if (imagePath.startsWith("uploads/")) {
+      return `${API_BASE_URL}/${imagePath}`;
+    }
+    if (imagePath.startsWith("products/")) {
+      return `${API_BASE_URL}/uploads/${imagePath}`;
+    }
+    if (!imagePath.includes("/")) {
+      // The cart uses the raw uploaded filename, e.g. 1795194660483-647157.jpg.
+      return `${API_BASE_URL}/uploads/products/${imagePath}`;
+    }
+
+    // Vite public-folder images.
+    imagePath = imagePath.replace(/^public\//i, "");
+    if (
+      imagePath.startsWith("images/") ||
+      imagePath.startsWith("assets/") ||
+      imagePath.startsWith("img/")
+    ) {
+      return `/${imagePath}`;
+    }
+
+    // Backend uploads path saved with a leading slash.
+    if (imagePath.startsWith("uploads/")) {
+      return `${API_BASE_URL}/${imagePath}`;
+    }
+
+    return `/${imagePath}`;
+  };
   const getProductPrice = (item) => {
     return Number(item?.price || 0);
   };
@@ -125,6 +228,142 @@ function Returns() {
       item?.id ||
       item?.productId ||
       item?.name
+    );
+  };
+
+  /* =========================================
+     ORDER TRACKING TIMELINE
+  ========================================= */
+
+  const trackingSteps = [
+    { key: "pending", title: "Order Placed", description: "We received your order." },
+    { key: "approved", title: "Order Confirmed", description: "Your order has been confirmed." },
+    { key: "processing", title: "Processing", description: "Your items are being prepared." },
+    { key: "shipped", title: "Shipped", description: "Your parcel is on its way." },
+    { key: "delivered", title: "Delivered", description: "Your order has arrived." },
+  ];
+
+  const normalizeTrackingStatus = (status) => {
+    const value = String(status || "Pending").trim().toLowerCase();
+    if (value.includes("reject")) return "rejected";
+    if (value.includes("cancel")) return "cancelled";
+    if (value.includes("deliver") || value === "complete" || value === "completed") return "delivered";
+    if (value.includes("ship") || value.includes("dispatch") || value.includes("transit")) return "shipped";
+    if (value.includes("process") || value.includes("pack")) return "processing";
+    if (value.includes("approv") || value.includes("confirm")) return "approved";
+    return "pending";
+  };
+
+  const getTrackingProgress = (order) => {
+    const status = normalizeTrackingStatus(order?.status);
+    if (status === "cancelled" || status === "rejected") {
+      return { status, currentIndex: -1, cancelled: true };
+    }
+    const currentIndex = trackingSteps.findIndex((step) => step.key === status);
+    return { status, currentIndex: Math.max(0, currentIndex), cancelled: false };
+  };
+
+  const formatTrackingDate = (rawDate) => {
+    if (!rawDate) return "Waiting for update";
+    const date = new Date(rawDate);
+    if (Number.isNaN(date.getTime())) return "Date not available";
+    return date.toLocaleString("en-LK", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
+  const getTrackingStepDate = (order, stepKey) => {
+    const history = Array.isArray(order?.statusHistory) ? order.statusHistory : [];
+    const match = history.find((entry) => normalizeTrackingStatus(entry.status) === stepKey);
+    if (match?.at || match?.createdAt || match?.date) {
+      return formatTrackingDate(match.at || match.createdAt || match.date);
+    }
+    if (stepKey === "pending") {
+      return formatTrackingDate(order?.createdAt || order?.date);
+    }
+    if (stepKey === normalizeTrackingStatus(order?.status)) {
+      return formatTrackingDate(order?.updatedAt);
+    }
+    return "Waiting for update";
+  };
+
+  const renderOrderTracking = (order) => {
+    const progress = getTrackingProgress(order);
+
+    if (progress.cancelled) {
+      const isRejected = progress.status === "rejected";
+      return (
+        <section className={`order-tracking-card tracking-${progress.status}`}>
+          <div className="tracking-card-heading">
+            <div>
+              <span className="tracking-eyebrow">ORDER TRACKING</span>
+              <h3>{isRejected ? "Order Rejected" : "Order Cancelled"}</h3>
+            </div>
+            <span className="tracking-status-pill">{isRejected ? "Rejected" : "Cancelled"}</span>
+          </div>
+          <p className="tracking-cancelled-message">
+            {isRejected
+              ? "The store could not approve this order. Please contact customer support if you need help."
+              : "This order has been cancelled and will not continue through delivery."}
+          </p>
+          {Array.isArray(order.statusHistory) && order.statusHistory.length > 0 && (
+            <div className="tracking-last-update">
+              Latest update: {formatTrackingDate(order.updatedAt)}
+            </div>
+          )}
+        </section>
+      );
+    }
+
+    return (
+      <section className="order-tracking-card">
+        <div className="tracking-card-heading">
+          <div>
+            <span className="tracking-eyebrow">ORDER TRACKING</span>
+            <h3>Delivery Progress</h3>
+          </div>
+          <span className={`tracking-status-pill tracking-pill-${progress.status}`}>
+            {trackingSteps[progress.currentIndex]?.title || "Order Placed"}
+          </span>
+        </div>
+
+        <div className="tracking-timeline" aria-label="Order delivery progress">
+          {trackingSteps.map((step, index) => {
+            const isComplete = index < progress.currentIndex;
+            const isCurrent = index === progress.currentIndex;
+            const isFuture = index > progress.currentIndex;
+            const stepDate = getTrackingStepDate(order, step.key);
+
+            return (
+              <div
+                className={`tracking-step ${isComplete ? "is-complete" : ""} ${isCurrent ? "is-current" : ""} ${isFuture ? "is-upcoming" : ""}`}
+                key={step.key}
+              >
+                <div className="tracking-step-rail">
+                  <span className="tracking-step-dot">
+                    {isComplete ? "✓" : index + 1}
+                  </span>
+                  {index < trackingSteps.length - 1 && <span className="tracking-step-line" />}
+                </div>
+                <div className="tracking-step-content">
+                  <strong>{step.title}</strong>
+                  <p>{step.description}</p>
+                  <time>{stepDate}</time>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="tracking-footer">
+          <span>Order ID: <strong>#{order.id}</strong></span>
+          <span>Last updated: {formatTrackingDate(order.updatedAt || order.createdAt)}</span>
+        </div>
+      </section>
     );
   };
 
@@ -806,6 +1045,12 @@ function Returns() {
                     {renderOrderNotice(order)}
 
                     {/* =================================
+                        CUSTOMER ORDER TRACKING
+                    ================================= */}
+
+                    {renderOrderTracking(order)}
+
+                    {/* =================================
                         PRODUCTS
                     ================================= */}
 
@@ -833,27 +1078,33 @@ function Returns() {
 
                               <div className="product-image">
 
-                                {getProductImage(
-                                  item
-                                ) ? (
-
-                                  <img
-                                    src={getProductImage(item)}
-                                    alt={getProductName(item)}
-                                    loading="lazy"
-                                    onError={(event) => {
-                                      // Avoid the broken-image icon if the stored
-                                      // filename is missing or the file was moved.
-                                      event.currentTarget.onerror = null;
-                                      event.currentTarget.src =
-                                        "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Crect width='240' height='240' fill='%23f1f5f9'/%3E%3Cpath d='M70 160l35-42 25 28 18-20 25 34H70z' fill='%23cbd5e1'/%3E%3Ccircle cx='93' cy='82' r='14' fill='%23cbd5e1'/%3E%3C/svg%3E";
-                                    }}
-                                  />
-
+                                {getProductImage(item) ? (
+                                  <>
+                                    <img
+                                      src={getProductImage(item)}
+                                      alt={getProductName(item)}
+                                      loading="lazy"
+                                      onError={(event) => {
+                                        event.currentTarget.style.display = "none";
+                                        const fallback =
+                                          event.currentTarget.parentElement?.querySelector(
+                                            ".product-image-fallback"
+                                          );
+                                        if (fallback) fallback.style.display = "flex";
+                                      }}
+                                    />
+                                    <span
+                                      className="product-image-fallback"
+                                      style={{ display: "none" }}
+                                      aria-label="Product image unavailable"
+                                    >
+                                      <FiPackage />
+                                    </span>
+                                  </>
                                 ) : (
-
-                                  <FiPackage />
-
+                                  <span className="product-image-fallback">
+                                    <FiPackage />
+                                  </span>
                                 )}
 
                               </div>

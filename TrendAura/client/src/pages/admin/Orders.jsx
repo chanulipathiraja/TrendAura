@@ -66,19 +66,50 @@ function Orders() {
   // UPDATE ORDER
   // =====================================================
 
+  // Update order status and save a status timeline for customer tracking.
   const updateOrderStatus = (orderId, newStatus) => {
     const savedOrders =
       JSON.parse(localStorage.getItem("orders")) || [];
 
-    const updatedOrders = savedOrders.map((order) =>
-      order.id === orderId
-        ? {
-            ...order,
-            status: newStatus,
-            updatedAt: new Date().toISOString(),
-          }
-        : order
-    );
+    const now = new Date().toISOString();
+
+    const updatedOrders = savedOrders.map((order) => {
+      if (String(order.id) !== String(orderId)) {
+        return order;
+      }
+
+      const currentStatus = order.status || "Pending";
+
+      // Keep existing timeline entries. If this order is older and has no
+      // history yet, create its first entry from the order's current status.
+      const statusHistory = Array.isArray(order.statusHistory)
+        ? [...order.statusHistory]
+        : [
+            {
+              status: currentStatus,
+              date: order.createdAt || now,
+              timestamp: order.createdAt || now,
+              note: "Order placed",
+            },
+          ];
+
+      // Add a timeline entry only when the status actually changes.
+      if (currentStatus !== newStatus) {
+        statusHistory.push({
+          status: newStatus,
+          date: now,
+          timestamp: now,
+          note: `Order status changed to ${newStatus}`,
+        });
+      }
+
+      return {
+        ...order,
+        status: newStatus,
+        updatedAt: now,
+        statusHistory,
+      };
+    });
 
     localStorage.setItem(
       "orders",
@@ -87,14 +118,13 @@ function Orders() {
 
     setOrders([...updatedOrders].reverse());
 
-    if (
-      selectedOrder &&
-      selectedOrder.id === orderId
-    ) {
-      setSelectedOrder({
-        ...selectedOrder,
-        status: newStatus,
-      });
+    // Refresh the open order modal so the selected order shows its latest data.
+    const updatedSelectedOrder = updatedOrders.find(
+      (order) => String(order.id) === String(orderId)
+    );
+
+    if (selectedOrder && updatedSelectedOrder) {
+      setSelectedOrder(updatedSelectedOrder);
     }
   };
 

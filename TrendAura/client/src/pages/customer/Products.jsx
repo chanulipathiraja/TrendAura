@@ -56,8 +56,13 @@ function Products() {
   // CATEGORY FROM URL
   // ===================================================
 
-  const category =
-    searchParams.get("category");
+  const category = searchParams.get("category");
+  const searchQuery = (searchParams.get("search") || "").trim();
+
+  // Keep the page search box and product filtering in sync with Navbar URL.
+  useEffect(() => {
+    setSearch(searchQuery);
+  }, [searchQuery]);
 
 
   // ===================================================
@@ -467,11 +472,12 @@ function Products() {
           result.filter(
             (product) => {
 
-              const name =
-                String(
-                  product.name ||
-                    ""
-                ).toLowerCase();
+              const name = String(
+                product.name || product.product_name || product.productName || product.title || ""
+              ).toLowerCase();
+
+              const categoryName = String(getCategoryName(product) || "").toLowerCase();
+              const description = String(product.description || product.details || "").toLowerCase();
 
 
               const brand =
@@ -490,14 +496,11 @@ function Products() {
 
 
               return (
-                name.includes(
-                  keyword
-                ) ||
-                brand.includes(
-                  keyword
-                ) ||
-                sku.includes(
-                  keyword
+                name.includes(keyword) ||
+                categoryName.includes(keyword) ||
+                description.includes(keyword) ||
+                brand.includes(keyword) ||
+                sku.includes(keyword
                 )
               );
 

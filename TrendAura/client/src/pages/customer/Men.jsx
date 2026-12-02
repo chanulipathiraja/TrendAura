@@ -1,6 +1,6 @@
 
 import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   FiHeart,
   FiShoppingCart,
@@ -65,8 +65,45 @@ const normalizeOptions = (value) => {
   return [];
 };
 
+
+
+// Treat explicitly inactive/disabled products as unavailable for purchase.
+const isProductActive = (product) => {
+  const rawStatus =
+    product?.status ??
+    product?.product_status ??
+    product?.productStatus ??
+    product?.is_active ??
+    product?.active;
+
+  if (rawStatus === undefined || rawStatus === null || rawStatus === "") {
+    return true; // Older API records without a status remain compatible.
+  }
+
+  if (typeof rawStatus === "boolean" || typeof rawStatus === "number") {
+    return rawStatus === true || rawStatus === 1;
+  }
+
+  const status = String(rawStatus).trim().toLowerCase();
+  return ["active", "enabled", "available", "1", "true"].includes(status);
+};
+
+// Search text across the product fields used by the store catalogue.
+const matchesProductSearch = (product, query) => {
+  if (!query) return true;
+  const fields = [
+    product?.name, product?.product_name, product?.productName, product?.title,
+    product?.category_name, product?.categoryName, product?.category,
+    product?.brand_name, product?.brandName, product?.brand, product?.sku,
+    product?.description, product?.details,
+  ];
+  return fields.some((value) => String(value ?? "").toLowerCase().includes(query));
+};
+
 function Men() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const searchQuery = (searchParams.get("search") || "").trim().toLowerCase();
 
   // ======================================
   // STATES
@@ -77,7 +114,8 @@ function Men() {
   const [sort, setSort] = useState("latest");
 
   const [wishlist, setWishlist] = useState([]);
-  const [wishlistLoading, setWishlistLoading] = useState(false);
+  // Lock only the product currently being saved/removed, not every heart.
+  const [wishlistBusyIds, setWishlistBusyIds] = useState({});
 
   const [cart, setCart] = useState(() => {
     try {
@@ -164,33 +202,55 @@ function Men() {
 
   // ======================================
   // LOAD CUSTOMER WISHLIST FROM DATABASE
+  // Supports the response wrappers used by the shared Women wishlist service.
   // ======================================
-  const loadWishlist = async () => {
-    const token = localStorage.getItem("token");
+  const extractWishlistItems = (response, depth = 0) => {
+    if (Array.isArray(response)) return response;
+    if (!response || typeof response !== "object" || depth > 5) return [];
 
-    if (!token) {
+    const keys = [
+      "wishlist", "wishlistItems", "wishlist_items", "items",
+      "rows", "results", "data", "result"
+    ];
+
+    for (const key of keys) {
+      if (response[key] !== undefined) {
+        const found = extractWishlistItems(response[key], depth + 1);
+        if (found.length || Array.isArray(response[key])) return found;
+      }
+    }
+
+    // A single wishlist row can also be returned by some API responses.
+    if (
+      response.product_id !== undefined ||
+      response.productId !== undefined ||
+      response.product !== undefined
+    ) {
+      return [response];
+    }
+
+    return [];
+  };
+
+  const loadWishlist = async () => {
+    if (!localStorage.getItem("token")) {
       setWishlist([]);
-      return;
+      return [];
     }
 
     try {
-      const data = await getWishlist();
-
-      console.log("MEN WISHLIST RESPONSE:", data);
-
-      if (data.success && Array.isArray(data.wishlist)) {
-        setWishlist(data.wishlist);
-      } else {
-        setWishlist([]);
-      }
+      const response = await getWishlist();
+      const payload = response?.data ?? response;
+      const list = extractWishlistItems(payload);
+      setWishlist(list);
+      return list;
     } catch (err) {
-      console.error("LOAD WISHLIST ERROR:", err);
-
+      console.error("LOAD MEN WISHLIST ERROR:", err);
       setWishlist([]);
-
       if (err.response?.status === 401) {
-        console.log("Please login to use wishlist.");
+        console.info("Please login to use wishlist.");
       }
+      return [];
     }
   };
 
@@ -202,9 +262,28 @@ function Men() {
     loadWishlist();
   }, []);
 
+  // Keep Men wishlist hearts in sync when Wishlist/Women pages update it.
+  useEffect(() => {
+    const refreshWishlist = () => {
+      if (localStorage.getItem("token")) loadWishlist();
+    };
+
+    window.addEventListener("wishlistUpdated", refreshWishlist);
+    window.addEventListener("wishlistChanged", refreshWishlist);
+    window.addEventListener("focus", refreshWishlist);
+
+    return () => {
+      window.removeEventListener("wishlistUpdated", refreshWishlist);
+      window.removeEventListener("wishlistChanged", refreshWishlist);
+      window.removeEventListener("focus", refreshWishlist);
+    };
+  }, []);
+
   // ======================================
   // HELPERS
   // ======================================
+  // Wishlist backend stores products.product_id. Prefer the database
+  // product_id over a possible frontend/display id alias.
   const getId = (product) =>
     product.product_id ?? product.id;
 
@@ -280,14 +359,44 @@ function Men() {
   };
 
   // ======================================
-  // CHECK PRODUCT IN WISHLIST
+  // WISHLIST ID HELPERS
   // ======================================
-  const isWishlisted = (productId) => {
-    return wishlist.some(
-      (item) =>
-        Number(item.product_id ?? item.productId) ===
-        Number(productId)
-    );
+  const getWishlistProductId = (item) =>
+    item?.product_id ??
+    item?.productId ??
+    item?.product?.product_id ??
+    item?.product?.id ??
+    item?.product?.productId ??
+    item?.product_details?.product_id ??
+    item?.product_details?.id;
+
+  const getWishlistRecordId = (item) =>
+    item?.wishlist_id ??
+    item?.wishlistId ??
+    item?.wishlist_item_id ??
+    item?.item_id ??
+    item?.id;
+
+  const isWishlisted = (productId) =>
+    wishlist.some((item) => {
+      const savedProductId = Number(getWishlistProductId(item));
+      const currentProductId = Number(productId);
+      return (
+        Number.isInteger(savedProductId) &&
+        Number.isInteger(currentProductId) &&
+        savedProductId === currentProductId
+      );
+    });
+
+  const mergeWishlistItems = (...groups) => {
+    const merged = new Map();
+    groups.flat().forEach((item) => {
+      const id = getWishlistProductId(item);
+      if (id !== undefined && id !== null && id !== "") {
+        merged.set(String(id), item);
+      }
+    });
+    return Array.from(merged.values());
   };
 
   // ======================================
@@ -307,6 +416,8 @@ function Men() {
       );
     });
 
+    list = list.filter((product) => matchesProductSearch(product, searchQuery));
+
     if (sort === "price_low") {
       list.sort(
         (a, b) => getPrice(a) - getPrice(b)
@@ -324,10 +435,11 @@ function Men() {
     }
 
     return list;
-  }, [products, sort]);
+  }, [products, sort, searchQuery]);
 
   // ======================================
-  // WISHLIST ADD / REMOVE
+  // WISHLIST ADD / REMOVE - MATCH WOMEN PAGE
+  // Uses the same wishlistService API calls as the working Women page.
   // ======================================
   const handleWishlist = async (product) => {
     const token = localStorage.getItem("token");
@@ -338,55 +450,84 @@ function Men() {
       return;
     }
 
-    const productId = getId(product);
+    const productId = Number(getId(product));
 
-    if (!productId) {
-      alert("Product ID not found.");
+    if (!Number.isInteger(productId) || productId <= 0) {
+      console.error("Invalid Men product ID:", product);
+      alert("Product ID is invalid. Please refresh the products page.");
       return;
     }
 
-    if (wishlistLoading) return;
+    const busyKey = String(productId);
+    if (wishlistBusyIds[busyKey]) return;
+
+    setWishlistBusyIds((previous) => ({
+      ...previous,
+      [busyKey]: true,
+    }));
 
     try {
-      setWishlistLoading(true);
-
+      // Determine add/remove from the current wishlist using DB product_id.
       const existingItem = wishlist.find(
-        (item) =>
-          Number(item.product_id ?? item.productId) ===
-          Number(productId)
+        (item) => Number(getWishlistProductId(item)) === productId
       );
 
       if (existingItem) {
-        const wishlistId =
-          existingItem.wishlist_id ?? existingItem.id;
+        const wishlistId = getWishlistRecordId(existingItem);
 
         if (!wishlistId) {
-          throw new Error("Wishlist ID not found.");
+          // Reload once to retrieve the actual wishlist record ID.
+          const latest = await getWishlist();
+          const latestItems = extractWishlistItems(latest?.data ?? latest);
+          setWishlist(latestItems);
+
+          const matchingItem = latestItems.find(
+            (item) => Number(getWishlistProductId(item)) === productId
+          );
+          const matchingWishlistId = getWishlistRecordId(matchingItem);
+
+          if (!matchingWishlistId) {
+            throw new Error("Wishlist record not found. Please refresh and try again.");
+          }
+
+          await removeWishlist(matchingWishlistId);
+        } else {
+          await removeWishlist(wishlistId);
         }
 
-        await removeWishlist(wishlistId);
-
-        alert("Removed from wishlist!");
-      } else {
-        await addToWishlist(productId);
-
-        alert("Added to wishlist successfully!");
+        setWishlist((previous) =>
+          previous.filter((item) => Number(getWishlistProductId(item)) !== productId)
+        );
       }
 
-      // Reload wishlist from database
-      await loadWishlist();
+      if (!existingItem) {
+        const addResponse = await addToWishlist(productId);
 
+        if (addResponse?.success === false) {
+          throw new Error(addResponse.message || "Could not add product to wishlist.");
+        }
+
+        // Reload the server list so Wishlist page and heart state use DB rows.
+        await loadWishlist();
+      }
+
+      // Notify Wishlist and other product pages after the API operation succeeds.
+      window.dispatchEvent(new Event("wishlistUpdated"));
+      window.dispatchEvent(new Event("wishlistChanged"));
     } catch (err) {
-      console.error("WISHLIST ERROR:", err);
-
-      const message =
+      console.error("MEN WISHLIST REQUEST FAILED:", err);
+      alert(
         err.response?.data?.message ||
+        err.response?.data?.error ||
         err.message ||
-        "Unable to update wishlist.";
-
-      alert(message);
+        "Wishlist update failed. Check the wishlist API."
+      );
     } finally {
-      setWishlistLoading(false);
+      setWishlistBusyIds((previous) => {
+        const next = { ...previous };
+        delete next[busyKey];
+        return next;
+      });
     }
   };
 
@@ -407,6 +548,11 @@ function Men() {
   // ADD TO CART
   // ======================================
   const handleAddToCart = (product, quantityToAdd = 1) => {
+    if (!isProductActive(product)) {
+      alert("This product is currently unavailable.");
+      return;
+    }
+
     const id = getId(product);
     const selected = selectedOptions[id] || {};
 
@@ -714,7 +860,8 @@ function Men() {
                       <button
                         type="button"
                         className="men-wishlist-btn"
-                        disabled={wishlistLoading}
+                        disabled={Boolean(wishlistBusyIds[String(id)])}
+                        title={liked ? "Remove from wishlist" : "Add to wishlist"}
                         onClick={(e) => {
                           e.stopPropagation();
                           handleWishlist(product);
@@ -815,6 +962,7 @@ function Men() {
                                 </label>
 
                                 <select
+                                  disabled={!isProductActive(product)}
                                   value={selected.color || ""}
                                   onChange={(e) =>
                                     handleOptionChange(
@@ -871,6 +1019,7 @@ function Men() {
                                 </label>
 
                                 <select
+                                  disabled={!isProductActive(product)}
                                   value={selected.size || ""}
                                   onChange={(e) =>
                                     handleOptionChange(
@@ -914,60 +1063,91 @@ function Men() {
                         );
                       })()}
 
-                      {/* PRICE */}
+                      {/* STOCK STATUS - WOMEN PAGE STYLE */}
                       <div
                         style={{
-                          margin: "10px 0",
+                          margin: "8px 0",
+                          fontSize: "13px",
+                          fontWeight: 600,
+                          color: !isProductActive(product) || stock <= 0
+                            ? "#dc2626"
+                            : stock <= 5
+                              ? "#d97706"
+                              : "#15803d",
                         }}
                       >
-                        {discount !== null ? (
-                          <>
-                            <strong>
-                              Rs.{" "}
-                              {discount.toLocaleString()}
-                            </strong>
-
-                            <span
-                              style={{
-                                marginLeft: "8px",
-                                textDecoration: "line-through",
-                                color: "#999",
-                              }}
-                            >
-                              Rs.{" "}
-                              {price.toLocaleString()}
-                            </span>
-                          </>
-                        ) : (
-                          <strong>
-                            Rs.{" "}
-                            {price.toLocaleString()}
-                          </strong>
-                        )}
+                        {!isProductActive(product)
+                          ? "Out of stock"
+                          : stock > 0
+                            ? `In Stock: ${stock} item(s)`
+                            : "Out of stock"}
                       </div>
 
-                      {/* STOCK */}
-                      <p>
-                        {stock > 0
-                          ? `In Stock (${stock})`
-                          : "Out of Stock"}
-                      </p>
-
-                      {/* ADD TO CART */}
-                      <button
-                        type="button"
-                        className="men-cart-btn"
-                        disabled={stock <= 0}
-                        onClick={() =>
-                          handleAddToCart(product)
-                        }
+                      {/* RATING - MATCH WOMEN PAGE */}
+                      <div
+                        style={{
+                          color: "#f59e0b",
+                          letterSpacing: "2px",
+                          fontSize: "15px",
+                          margin: "4px 0 10px",
+                        }}
+                        aria-label="5 out of 5 stars"
                       >
-                        <FiShoppingCart />
-                        &nbsp;
-                        {stock > 0
-                          ? "Add to Cart"
-                          : "Out of Stock"}
-                      </button>
+                        ★★★★★
+                      </div>
+
+                      {/* PRICE + CART BUTTON - WOMEN PAGE STYLE */}
+                      <div
+                        className="men-price-row"
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "space-between",
+                          gap: "12px",
+                          marginTop: "12px",
+                        }}
+                      >
+                        <div className="men-price">
+                          <strong style={{ display: "block" }}>
+                            Rs. {discount !== null
+                              ? discount.toLocaleString()
+                              : price.toLocaleString()}
+                          </strong>
+
+                          {discount !== null && (
+                            <del
+                              style={{
+                                display: "block",
+                                color: "#888",
+                                fontSize: "13px",
+                              }}
+                            >
+                              Rs. {price.toLocaleString()}
+                            </del>
+                          )}
+                        </div>
+
+                        <button
+                          type="button"
+                          className="men-cart-btn"
+                          disabled={!isProductActive(product) || stock <= 0}
+                          onClick={() => handleAddToCart(product)}
+                          style={{
+                            opacity: !isProductActive(product) || stock <= 0 ? 0.55 : 1,
+                            cursor: !isProductActive(product) || stock <= 0
+                              ? "not-allowed"
+                              : "pointer",
+                          }}
+                        >
+                          <FiShoppingCart />
+                          &nbsp;
+                          {!isProductActive(product)
+                            ? "Out of Stock"
+                            : stock > 0
+                              ? "Add"
+                              : "Out of Stock"}
+                        </button>
+                      </div>
 
                     </div>
                   </div>
@@ -1020,7 +1200,7 @@ function Men() {
                     type="button"
                     className={`men-qv-heart ${isWishlisted(getId(quickViewProduct)) ? "active" : ""}`}
                     onClick={() => handleWishlist(quickViewProduct)}
-                    disabled={wishlistLoading}
+                    disabled={Boolean(wishlistBusyIds[String(getId(quickViewProduct))])}
                     aria-label="Add to wishlist"
                   >
                     <FiHeart
@@ -1073,10 +1253,12 @@ function Men() {
 
                 <div className="men-qv-divider" />
 
-                <p className={`men-qv-stock ${getStock(quickViewProduct) > 0 ? "in-stock" : "out-stock"}`}>
-                  {getStock(quickViewProduct) > 0
-                    ? `✓ In Stock (${getStock(quickViewProduct)} available)`
-                    : "✕ Out of Stock"}
+                <p className={`men-qv-stock ${isProductActive(quickViewProduct) && getStock(quickViewProduct) > 0 ? "in-stock" : "out-stock"}`}>
+                  {!isProductActive(quickViewProduct)
+                    ? "✕ Product Unavailable"
+                    : getStock(quickViewProduct) > 0
+                      ? `✓ In Stock (${getStock(quickViewProduct)} available)`
+                      : "✕ Out of Stock"}
                 </p>
 
                 {(() => {
@@ -1095,6 +1277,7 @@ function Men() {
                         <label>
                           Color
                           <select
+                            disabled={!isProductActive(quickViewProduct)}
                             value={selected.color || ""}
                             onChange={(e) => handleOptionChange(productId, "color", e.target.value)}
                           >
@@ -1107,6 +1290,7 @@ function Men() {
                         <label>
                           Size
                           <select
+                            disabled={!isProductActive(quickViewProduct)}
                             value={selected.size || ""}
                             onChange={(e) => handleOptionChange(productId, "size", e.target.value)}
                           >
@@ -1144,7 +1328,7 @@ function Men() {
                   <button
                     type="button"
                     className="men-qv-add"
-                    disabled={getStock(quickViewProduct) <= 0}
+                    disabled={!isProductActive(quickViewProduct) || getStock(quickViewProduct) <= 0}
                     onClick={() => {
                       handleAddToCart(quickViewProduct, quickViewQuantity);
                       closeQuickView();
@@ -1155,7 +1339,7 @@ function Men() {
                   <button
                     type="button"
                     className="men-qv-buy"
-                    disabled={getStock(quickViewProduct) <= 0}
+                    disabled={!isProductActive(quickViewProduct) || getStock(quickViewProduct) <= 0}
                     onClick={() => {
                       handleAddToCart(quickViewProduct, quickViewQuantity);
                       closeQuickView();
@@ -1198,6 +1382,28 @@ function Men() {
       )}
 
       <style>{`
+        .men-product-image { position: relative; }
+        .men-wishlist-btn {
+          position: absolute;
+          top: 10px;
+          right: 10px;
+          z-index: 5;
+          width: 34px;
+          height: 34px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          border: 0;
+          border-radius: 50%;
+          background: #fff;
+          color: #172033;
+          font-size: 18px;
+          cursor: pointer;
+          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+          transition: transform 0.18s ease, color 0.18s ease;
+        }
+        .men-wishlist-btn:hover { transform: scale(1.08); }
+        .men-wishlist-btn:disabled { opacity: 0.55; cursor: wait; }
         .men-quick-view-trigger {
           position: absolute;
           left: 12px;

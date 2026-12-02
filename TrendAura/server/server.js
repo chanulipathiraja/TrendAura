@@ -7,33 +7,15 @@ const path = require("path");
 
 const { connectDB } = require("./config/db");
 
-
-
-// =====================================================
-// ROUTES
-// =====================================================
-
+// Routes
+const orderRoutes = require("./routes/orderRoutes");
+const cartRoutes = require("./routes/cartRoutes");
 const authRoutes = require("./routes/auth");
-
-const productRoutes =
-    require("./routes/productRoutes");
-
-const categoryRoutes =
-    require("./routes/categoryRoutes");
-
-const brandRoutes =
-    require("./routes/brandRoutes");
-
-const wishlistRoutes =
-    require("./routes/wishlistRoutes");
-
-// Reviews routes
-const reviewRoutes =
-    require("./routes/reviewRoutes");
-
-// =====================================================
-// CREATE APP
-// =====================================================
+const productRoutes = require("./routes/productRoutes");
+const categoryRoutes = require("./routes/categoryRoutes");
+const brandRoutes = require("./routes/brandRoutes");
+const wishlistRoutes = require("./routes/wishlistRoutes");
+const reviewRoutes = require("./routes/reviewRoutes");
 
 const app = express();
 
@@ -41,8 +23,41 @@ const app = express();
 // CORS
 // =====================================================
 
+const allowedOrigins = [
+    "http://localhost:5173",
+    "http://localhost:5174",
+    "http://127.0.0.1:5173",
+    "http://127.0.0.1:5174"
+];
+
+if (process.env.FRONTEND_URL) {
+    allowedOrigins.push(process.env.FRONTEND_URL);
+}
+
 const corsOptions = {
-    origin: "http://localhost:5173",
+    origin: (origin, callback) => {
+        // Allow requests without origin (Postman, server requests)
+        if (!origin) {
+            return callback(null, true);
+        }
+
+        // Allow configured frontend origins
+        if (allowedOrigins.includes(origin)) {
+            return callback(null, true);
+        }
+
+        // Allow localhost / 127.0.0.1 with Vite development ports
+        const isLocalFrontend =
+            /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(origin);
+
+        if (isLocalFrontend) {
+            return callback(null, true);
+        }
+
+        return callback(
+            new Error("CORS blocked this origin: " + origin)
+        );
+    },
 
     methods: [
         "GET",
@@ -87,58 +102,15 @@ app.use(
 );
 
 // =====================================================
-// AUTH ROUTES
+// API HEALTH CHECK
 // =====================================================
 
-app.use(
-    "/api/auth",
-    authRoutes
-);
-
-// =====================================================
-// PRODUCT ROUTES
-// =====================================================
-
-app.use(
-    "/api/products",
-    productRoutes
-);
-
-// =====================================================
-// CATEGORY ROUTES
-// =====================================================
-
-app.use(
-    "/api/categories",
-    categoryRoutes
-);
-
-// =====================================================
-// BRAND ROUTES
-// =====================================================
-
-app.use(
-    "/api/brands",
-    brandRoutes
-);
-
-// =====================================================
-// WISHLIST ROUTES
-// =====================================================
-
-app.use(
-    "/api/wishlist",
-    wishlistRoutes
-);
-
-// =====================================================
-// REVIEWS ROUTES
-// =====================================================
-
-app.use(
-    "/api/reviews",
-    reviewRoutes
-);
+app.get("/api/health", (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: "TrendAura API is working"
+    });
+});
 
 // =====================================================
 // ROOT API
@@ -152,13 +124,33 @@ app.get("/", (req, res) => {
 });
 
 // =====================================================
+// ROUTES
+// =====================================================
+
+app.use("/api/orders", orderRoutes);
+
+app.use("/api/cart", cartRoutes);
+
+app.use("/api/auth", authRoutes);
+
+app.use("/api/products", productRoutes);
+
+app.use("/api/categories", categoryRoutes);
+
+app.use("/api/brands", brandRoutes);
+
+app.use("/api/wishlist", wishlistRoutes);
+
+app.use("/api/reviews", reviewRoutes);
+
+// =====================================================
 // 404 HANDLER
 // =====================================================
 
 app.use((req, res) => {
     res.status(404).json({
         success: false,
-        message: "API endpoint not found."
+        message: "API endpoint not found"
     });
 });
 
@@ -167,13 +159,13 @@ app.use((req, res) => {
 // =====================================================
 
 app.use((error, req, res, next) => {
-    console.error("❌ SERVER ERROR:", error);
+    console.error("SERVER ERROR:", error);
 
     res.status(error.status || 500).json({
         success: false,
         message:
             error.message ||
-            "Internal server error."
+            "Internal server error"
     });
 });
 
@@ -187,25 +179,21 @@ const startServer = async () => {
     try {
         await connectDB();
 
-        app.listen(PORT, () => {
-            console.log("=================================");
-            console.log("🚀 TrendAura Backend Started");
-            console.log(`📡 Server: http://localhost:${PORT}`);
-            console.log(`🌐 Frontend: http://localhost:5173`);
-            console.log(`📁 Uploads: http://localhost:${PORT}/uploads/products`);
-            console.log(`❤️ Wishlist: http://localhost:${PORT}/api/wishlist`);
-            console.log(`⭐ Reviews: http://localhost:${PORT}/api/reviews`);
-            console.log("=================================");
+        app.listen(PORT, "0.0.0.0", () => {
+            console.log("---------------------------------");
+            console.log("TrendAura Backend Started");
+            console.log(`Server: http://localhost:${PORT}`);
+            console.log(`Health: http://localhost:${PORT}/api/health`);
+            console.log(`Frontend: http://localhost:5173`);
+            console.log("---------------------------------");
         });
+
     } catch (error) {
-        console.error("❌ Failed to start server:");
+        console.error("Failed to start server:");
         console.error(error);
+
         process.exit(1);
     }
 };
-
-// =====================================================
-// RUN SERVER
-// =====================================================
 
 startServer();

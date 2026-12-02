@@ -1,10 +1,12 @@
 const express = require("express");
 
 const {
-    register,
-    login,
-    getProfile,
-    updateProfile,
+  register,
+  login,
+  getProfile,
+  updateProfile,
+  getCustomers,
+  deleteCustomer,
 } = require("../controllers/authController");
 
 const {
@@ -42,6 +44,14 @@ router.put(
     verifyToken,
     updateProfile
 );
+
+// =====================================================
+// CUSTOMER MANAGEMENT
+// =====================================================
+
+router.get("/customers", getCustomers);
+
+router.delete("/customers/:id", deleteCustomer);
 
 
 module.exports = router;

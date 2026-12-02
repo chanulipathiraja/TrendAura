@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   FiHeart,
   FiShoppingCart,
@@ -19,8 +19,23 @@ import {
 
 const API_URL = "http://localhost:5000/api";
 
+
+// Search text across the product fields used by the store catalogue.
+const matchesProductSearch = (product, query) => {
+  if (!query) return true;
+  const fields = [
+    product?.name, product?.product_name, product?.productName, product?.title,
+    product?.category_name, product?.categoryName, product?.category,
+    product?.brand_name, product?.brandName, product?.brand, product?.sku,
+    product?.description, product?.details,
+  ];
+  return fields.some((value) => String(value ?? "").toLowerCase().includes(query));
+};
+
 function Accessories() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const searchQuery = (searchParams.get("search") || "").trim().toLowerCase();
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -199,6 +214,21 @@ function Accessories() {
       0
     );
 
+  // Treat missing/unknown status as unavailable, not as Active.
+  const isProductActive = (product) => {
+    const status =
+      product?.status ??
+      product?.product_status ??
+      product?.productStatus ??
+      "";
+
+    return String(status).trim().toLowerCase() === "active";
+  };
+
+  const isProductPurchasable = (product) =>
+    isProductActive(product) && getStock(product) > 0;
+
+
   const getImage = (product) => {
     const image =
       product.main_image ||
@@ -245,8 +275,10 @@ function Accessories() {
       );
     });
 
+    const searchedList = list.filter((product) => matchesProductSearch(product, searchQuery));
+
     if (sort === "price_low") {
-      return [...list].sort(
+      return [...searchedList].sort(
         (a, b) =>
           getDisplayPrice(a) -
           getDisplayPrice(b)
@@ -254,19 +286,19 @@ function Accessories() {
     }
 
     if (sort === "price_high") {
-      return [...list].sort(
+      return [...searchedList].sort(
         (a, b) =>
           getDisplayPrice(b) -
           getDisplayPrice(a)
       );
     }
 
-    return [...list].sort(
+    return [...searchedList].sort(
       (a, b) =>
         Number(getId(b)) -
         Number(getId(a))
     );
-  }, [products, sort]);
+  }, [products, sort, searchQuery]);
 
   function getDisplayPrice(product) {
     return (
@@ -283,14 +315,20 @@ function Accessories() {
     const id = getId(product);
 
     if (!id) {
-      return;
+      return false;
+    }
+
+    // Check status BEFORE creating/updating the localStorage cart.
+    if (!isProductActive(product)) {
+      alert("This product is inactive and cannot be added to the cart.");
+      return false;
     }
 
     const stock = getStock(product);
 
     if (stock <= 0) {
       alert("This product is currently out of stock.");
-      return;
+      return false;
     }
 
     const item = {
@@ -300,11 +338,6 @@ function Accessories() {
     };
 
     const updated = [...cart];
-
-    const index = updated.findIndex(
-      (item) =>
-        item.cartKey === item.cartKey
-    );
 
     const existingIndex = updated.findIndex(
       (item) =>
@@ -321,7 +354,7 @@ function Accessories() {
         alert(
           `Only ${stock} item(s) available in stock.`
         );
-        return;
+        return false;
       }
 
       updated[existingIndex] = {
@@ -340,6 +373,7 @@ function Accessories() {
     );
 
     alert(`${getName(product)} added to cart!`);
+    return true;
   };
 
   // =====================================================
@@ -386,11 +420,11 @@ function Accessories() {
 
         await removeWishlist(wishlistId);
         await loadWishlist();
-        alert("Removed from wishlist!");
+        
       } else {
         await addToWishlist(productId, null, null);
         await loadWishlist();
-        alert("Added to wishlist successfully!");
+        
       }
     } catch (err) {
       console.error("ACCESSORIES WISHLIST UPDATE ERROR:", err);
@@ -675,6 +709,8 @@ function Accessories() {
                     getDiscount(product);
                   const stock =
                     getStock(product);
+                  const purchasable =
+                    isProductPurchasable(product);
                   const image =
                     getImage(product);
 
@@ -793,9 +829,7 @@ function Accessories() {
                           onClick={(event) => {
                             event.stopPropagation();
 
-                            openQuickView(
-                              product
-                            );
+                            openProduct(product);
                           }}
                         >
                           <FiEye />
@@ -870,16 +904,18 @@ function Accessories() {
 
                         <div
                           className={`accessories-stock ${
-                            stock > 0
+                            purchasable
                               ? "in-stock"
                               : "out-stock"
                           }`}
                         >
                           <span></span>
 
-                          {stock > 0
-                            ? `In Stock (${stock})`
-                            : "Out of Stock"}
+                          {!isProductActive(product)
+                            ? "out of stock"
+                            : stock > 0
+                              ? `In Stock (${stock})`
+                              : "Out of Stock"}
                         </div>
 
                         {/* ACTIONS */}
@@ -889,18 +925,16 @@ function Accessories() {
                           <button
                             type="button"
                             className="accessories-cart-btn"
-                            disabled={stock <= 0}
-                            onClick={() =>
-                              addToCart(
-                                product
-                              )
-                            }
+                            disabled={!purchasable}
+                            onClick={() => addToCart(product)}
                           >
                             <FiShoppingCart />
 
-                            {stock > 0
-                              ? "Add to Cart"
-                              : "Out of Stock"}
+                            {!isProductActive(product)
+                              ? "Unavailable"
+                              : stock > 0
+                                ? "Add to Cart"
+                                : "Out of Stock"}
                           </button>
 
                           <button
@@ -1048,22 +1082,18 @@ function Accessories() {
 
               <div
                 className={`accessories-modal-stock ${
-                  getStock(
-                    quickViewProduct
-                  ) > 0
+                  isProductPurchasable(quickViewProduct)
                     ? "in-stock"
                     : "out-stock"
                 }`}
               >
                 <span></span>
 
-                {getStock(
-                  quickViewProduct
-                ) > 0
-                  ? `In Stock (${getStock(
-                      quickViewProduct
-                    )})`
-                  : "Out of Stock"}
+                {!isProductActive(quickViewProduct)
+                  ? "out of stock"
+                  : getStock(quickViewProduct) > 0
+                    ? `In Stock (${getStock(quickViewProduct)})`
+                    : "Out of Stock"}
               </div>
 
               <div className="accessories-modal-actions">
@@ -1071,16 +1101,10 @@ function Accessories() {
                 <button
                   type="button"
                   className="accessories-modal-cart"
-                  disabled={
-                    getStock(
-                      quickViewProduct
-                    ) <= 0
-                  }
+                  disabled={!isProductPurchasable(quickViewProduct)}
                   onClick={() => {
-                    addToCart(
-                      quickViewProduct
-                    );
-                    closeQuickView();
+                    const added = addToCart(quickViewProduct);
+                    if (added) closeQuickView();
                   }}
                 >
                   <FiShoppingCart />

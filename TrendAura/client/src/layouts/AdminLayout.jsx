@@ -133,15 +133,7 @@ function AdminLayout() {
           </NavLink>
 
 
-          {/* CART */}
-
-          <NavLink
-            to="/admin/cart"
-            className={navClass}
-          >
-            <FiShoppingCart />
-            <span>Cart</span>
-          </NavLink>
+          
 
 
           {/* WISHLIST */}
