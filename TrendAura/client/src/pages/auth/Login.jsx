@@ -234,9 +234,7 @@ function Login() {
                 Remember Me
               </label>
 
-              <Link to="/forgot-password">
-                Forgot Password?
-              </Link>
+              
             </div>
 
             {/* LOGIN BUTTON */}
@@ -249,23 +247,8 @@ function Login() {
             </button>
           </form>
 
-          {/* DIVIDER */}
-          <div className="divider">OR</div>
 
-          {/* GOOGLE */}
-          <button
-            className="google-btn"
-            type="button"
-            onClick={() => {
-              Swal.fire({
-                icon: "info",
-                title: "Coming Soon",
-                text: "Google login will be available soon.",
-              });
-            }}
-          >
-            Continue with Google
-          </button>
+          
 
           {/* REGISTER */}
           <div className="register-link">

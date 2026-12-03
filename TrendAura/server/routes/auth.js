@@ -1,3 +1,4 @@
+
 const express = require("express");
 
 const {
@@ -7,51 +8,51 @@ const {
   updateProfile,
   getCustomers,
   deleteCustomer,
+  changeAdminPassword,
 } = require("../controllers/authController");
 
 const {
-    verifyToken,
+  verifyToken,
 } = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
 // ======================================
-// PUBLIC
+// PUBLIC ROUTES
 // ======================================
 
-router.post(
-    "/register",
-    register
-);
+router.post("/register", register);
 
-router.post(
-    "/login",
-    login
-);
+router.post("/login", login);
+
+
+
+
 
 // ======================================
-// PROTECTED
+// PROTECTED ROUTES
 // ======================================
 
-router.get(
-    "/profile",
-    verifyToken,
-    getProfile
-);
+router.get("/profile", verifyToken, getProfile);
 
-router.put(
-    "/profile",
-    verifyToken,
-    updateProfile
-);
+router.put("/profile", verifyToken, updateProfile);
 
-// =====================================================
+// ======================================
 // CUSTOMER MANAGEMENT
-// =====================================================
+// ======================================
 
 router.get("/customers", getCustomers);
 
 router.delete("/customers/:id", deleteCustomer);
 
+// ======================================
+// ADMIN CHANGE PASSWORD
+// ======================================
+
+router.put(
+  "/admin/change-password",
+  verifyToken,
+  changeAdminPassword
+);
 
 module.exports = router;

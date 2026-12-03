@@ -70,6 +70,7 @@ const User = sequelize.define(
     createdAt: "created_at",
     updatedAt: "updated_at",
   }
+  
 );
 
 module.exports = User;

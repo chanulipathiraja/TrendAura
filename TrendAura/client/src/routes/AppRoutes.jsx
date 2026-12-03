@@ -68,7 +68,8 @@ import AdminWishlist from "../pages/admin/Wishlist";
 
 import AdminLogin from "../pages/admin/AdminLogin";
 
-import ForgotPassword from "../pages/auth/ForgotPassword";
+
+
 
 
 
@@ -80,10 +81,11 @@ function AppRoutes() {
   return (
     <Routes>
 
-      <Route
-  path="/forgot-password"
-  element={<ForgotPassword />}
-/>
+
+
+
+
+
 
       {/* =================================================
           ADMIN AUTH

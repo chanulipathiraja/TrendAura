@@ -16,7 +16,6 @@ const categoryRoutes = require("./routes/categoryRoutes");
 const brandRoutes = require("./routes/brandRoutes");
 const wishlistRoutes = require("./routes/wishlistRoutes");
 const reviewRoutes = require("./routes/reviewRoutes");
-const returnRoutes = require("./routes/returnRoutes");
 
 const app = express();
 
@@ -101,8 +100,6 @@ app.use(
         path.join(__dirname, "uploads")
     )
 );
-
-app.use("/api/returns", returnRoutes);
 
 // =====================================================
 // API HEALTH CHECK

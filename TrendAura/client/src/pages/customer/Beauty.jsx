@@ -18,17 +18,59 @@ import {
 const API_URL = "http://localhost:5000/api";
 
 const normalizeOptions = (value) => {
-  if (!value) return [];
-  if (Array.isArray(value)) return value.map((item) =>
-    typeof item === "string" ? item.trim() : item?.name ? String(item.name).trim() : item?.value ? String(item.value).trim() : ""
-  ).filter(Boolean);
-  if (typeof value === "string") {
-    try { const parsed = JSON.parse(value); if (Array.isArray(parsed)) return normalizeOptions(parsed); } catch {}
-    return value.split(",").map((item) => item.trim()).filter(Boolean);
+  if (value === null || value === undefined || value === "") return [];
+
+  const getLabel = (item) => {
+    if (typeof item === "string" || typeof item === "number") {
+      return String(item).trim();
+    }
+    if (item && typeof item === "object") {
+      return String(
+        item.name ?? item.value ?? item.color_name ?? item.colorName ??
+        item.size_name ?? item.sizeName ?? item.label ?? ""
+      ).trim();
+    }
+    return "";
+  };
+
+  if (Array.isArray(value)) {
+    return [...new Set(value.map(getLabel).filter(Boolean))];
   }
+
+  if (typeof value === "object") {
+    const nested = value.colors ?? value.available_colors ??
+      value.options ?? value.values ?? value.data;
+    return nested ? normalizeOptions(nested) : [];
+  }
+
+  if (typeof value === "string") {
+    const trimmed = value.trim();
+    if (!trimmed) return [];
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (parsed !== value) return normalizeOptions(parsed);
+    } catch {
+      // A plain string can contain comma- or pipe-separated values.
+    }
+    return [...new Set(trimmed.split(/[,|]/).map((item) => item.trim()).filter(Boolean))];
+  }
+
   return [];
 };
 
+const getProductColors = (product) =>
+  normalizeOptions(
+    product?.colors ?? product?.available_colors ??
+    product?.color_options ?? product?.colorOptions ??
+    product?.product_colors ?? product?.productColors ?? product?.color
+  );
+
+const getProductSizes = (product) =>
+  normalizeOptions(
+    product?.sizes ?? product?.available_sizes ??
+    product?.size_options ?? product?.sizeOptions ??
+    product?.product_sizes ?? product?.productSizes ?? product?.size
+  );
 
 // Search text across the product fields used by the store catalogue.
 const matchesProductSearch = (product, query) => {
@@ -121,8 +163,8 @@ function Beauty() {
 
       setProducts(list.map((product) => ({
         ...product,
-        colors: normalizeOptions(product.colors ?? product.available_colors),
-        sizes: normalizeOptions(product.sizes ?? product.available_sizes),
+        colors: getProductColors(product),
+        sizes: getProductSizes(product),
       })));
 
     } catch (err) {
@@ -347,8 +389,8 @@ function Beauty() {
 
     const id = getId(product);
     const selected = selectedOptions[id] || {};
-    const colors = normalizeOptions(product.colors ?? product.available_colors);
-    const sizes = normalizeOptions(product.sizes ?? product.available_sizes);
+    const colors = getProductColors(product);
+    const sizes = getProductSizes(product);
     const stock = getStock(product);
     if (colors.length && !selected.color) { alert("Please select a color."); return false; }
     if (sizes.length && !selected.size) { alert("Please select a size."); return false; }
@@ -864,6 +906,47 @@ function Beauty() {
 
                         </div>
 
+                        {(getProductColors(product).length > 0 ||
+                          getProductSizes(product).length > 0) && (
+                          <div className="beauty-card-options">
+                            {getProductColors(product).length > 0 && (
+                              <div className="beauty-card-option-group">
+                                <label htmlFor={`beauty-color-${id}`}>Color</label>
+                                <select
+                                  id={`beauty-color-${id}`}
+                                  value={selectedOptions[id]?.color || ""}
+                                  onChange={(e) =>
+                                    handleOptionChange(id, "color", e.target.value)
+                                  }
+                                >
+                                  <option value="">Select Color</option>
+                                  {getProductColors(product).map((color) => (
+                                    <option key={color} value={color}>{color}</option>
+                                  ))}
+                                </select>
+                              </div>
+                            )}
+
+                            {getProductSizes(product).length > 0 && (
+                              <div className="beauty-card-option-group">
+                                <label htmlFor={`beauty-size-${id}`}>Size</label>
+                                <select
+                                  id={`beauty-size-${id}`}
+                                  value={selectedOptions[id]?.size || ""}
+                                  onChange={(e) =>
+                                    handleOptionChange(id, "size", e.target.value)
+                                  }
+                                >
+                                  <option value="">Select Size</option>
+                                  {getProductSizes(product).map((size) => (
+                                    <option key={size} value={size}>{size}</option>
+                                  ))}
+                                </select>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
                         <p>
                           {!isProductActive(product)
                             ? "out of stock"
@@ -945,8 +1028,8 @@ function Beauty() {
                 {(() => {
                   const id = getId(quickViewProduct);
                   const selected = selectedOptions[id] || {};
-                  const colors = normalizeOptions(quickViewProduct.colors ?? quickViewProduct.available_colors);
-                  const sizes = normalizeOptions(quickViewProduct.sizes ?? quickViewProduct.available_sizes);
+                  const colors = getProductColors(quickViewProduct);
+                  const sizes = getProductSizes(quickViewProduct);
                   return (colors.length || sizes.length) ? <div className="beauty-qv-options">
                     {colors.length > 0 && <label>Color<select value={selected.color || ""} onChange={(e) => handleOptionChange(id, "color", e.target.value)}><option value="">Select Color</option>{colors.map((c) => <option key={c} value={c}>{c}</option>)}</select></label>}
                     {sizes.length > 0 && <label>Size<select value={selected.size || ""} onChange={(e) => handleOptionChange(id, "size", e.target.value)}><option value="">Select Size</option>{sizes.map((z) => <option key={z} value={z}>{z}</option>)}</select></label>}
@@ -1021,6 +1104,11 @@ function Beauty() {
           box-shadow: none;
         }
 
+        .beauty-card-options{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+        .beauty-card-option-group{display:flex;flex-direction:column;gap:5px}
+        .beauty-card-option-group label{font-size:12px;font-weight:600;color:#344054}
+        .beauty-card-option-group select{width:100%;height:36px;padding:0 10px;border:1px solid #d0d5dd;border-radius:5px;background:#fff;color:#172033;font:inherit;font-size:12px;outline:none}
+        .beauty-card-option-group select:focus{border-color:#c99a16;box-shadow:0 0 0 2px rgba(201,154,22,.12)}
         .beauty-quick-view-trigger{position:absolute;left:12px;bottom:12px;z-index:4;display:inline-flex;align-items:center;gap:7px;border:0;border-radius:3px;background:#fff;color:#111827;padding:9px 12px;font-size:11px;font-weight:700;letter-spacing:.5px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.14)}
         .beauty-quick-view-trigger:hover{background:#111827;color:#fff}
         .beauty-qv-overlay{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(12,18,30,.62);backdrop-filter:blur(3px);overflow-y:auto}

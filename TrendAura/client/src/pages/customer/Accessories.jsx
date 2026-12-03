@@ -54,6 +54,7 @@ function Accessories() {
   });
 
   const [quickViewProduct, setQuickViewProduct] = useState(null);
+  const [selectedOptions, setSelectedOptions] = useState({});
 
   // =====================================================
   // LOAD PRODUCTS
@@ -187,6 +188,71 @@ function Accessories() {
     product.brandName ||
     product.brand ||
     "";
+
+  const normalizeOptions = (value) => {
+    if (value === null || value === undefined || value === "") return [];
+
+    const getLabel = (item) => {
+      if (typeof item === "string" || typeof item === "number") {
+        return String(item).trim();
+      }
+      if (item && typeof item === "object") {
+        return String(
+          item.name ?? item.value ?? item.color_name ?? item.colorName ??
+          item.size_name ?? item.sizeName ?? item.label ?? ""
+        ).trim();
+      }
+      return "";
+    };
+
+    if (Array.isArray(value)) {
+      return [...new Set(value.map(getLabel).filter(Boolean))];
+    }
+
+    if (typeof value === "object") {
+      const nested = value.colors ?? value.available_colors ??
+        value.options ?? value.values ?? value.data;
+      return nested ? normalizeOptions(nested) : [];
+    }
+
+    if (typeof value === "string") {
+      const trimmed = value.trim();
+      if (!trimmed) return [];
+      try {
+        const parsed = JSON.parse(trimmed);
+        if (parsed !== value) return normalizeOptions(parsed);
+      } catch {
+        // Plain comma/pipe separated values are supported below.
+      }
+      return [...new Set(trimmed.split(/[,|]/).map((item) => item.trim()).filter(Boolean))];
+    }
+
+    return [];
+  };
+
+  const getColors = (product) =>
+    normalizeOptions(
+      product?.colors ?? product?.available_colors ??
+      product?.color_options ?? product?.colorOptions ??
+      product?.product_colors ?? product?.productColors ?? product?.color
+    );
+
+  const getSizes = (product) =>
+    normalizeOptions(
+      product?.sizes ?? product?.available_sizes ??
+      product?.size_options ?? product?.sizeOptions ??
+      product?.product_sizes ?? product?.productSizes ?? product?.size
+    );
+
+  const handleOptionChange = (productId, type, value) => {
+    setSelectedOptions((previous) => ({
+      ...previous,
+      [productId]: {
+        ...previous[productId],
+        [type]: value,
+      },
+    }));
+  };
 
   const getPrice = (product) =>
     Number(product.price) || 0;
@@ -331,9 +397,27 @@ function Accessories() {
       return false;
     }
 
+    const selected = selectedOptions[id] || {};
+    const colors = getColors(product);
+    const sizes = getSizes(product);
+
+    if (colors.length > 0 && !selected.color) {
+      alert("Please select a color.");
+      return false;
+    }
+
+    if (sizes.length > 0 && !selected.size) {
+      alert("Please select a size.");
+      return false;
+    }
+
+    const cartKey = `product-${id}-${selected.color || "none"}-${selected.size || "none"}`;
+
     const item = {
       ...product,
-      cartKey: `product-${id}`,
+      cartKey,
+      color: selected.color || "",
+      size: selected.size || "",
       quantity: 1,
     };
 
@@ -341,7 +425,7 @@ function Accessories() {
 
     const existingIndex = updated.findIndex(
       (item) =>
-        item.cartKey === `product-${id}`
+        item.cartKey === cartKey
     );
 
     if (existingIndex !== -1) {
@@ -871,6 +955,77 @@ function Accessories() {
                           </span>
                         </div>
 
+                        {/* COLOR / SIZE OPTIONS */}
+
+                        {(getColors(product).length > 0 ||
+                          getSizes(product).length > 0) && (
+                          <div
+                            className="accessories-card-options"
+                            style={{
+                              display: "flex",
+                              flexDirection: "column",
+                              gap: "8px",
+                              margin: "10px 0",
+                            }}
+                          >
+                            {getColors(product).length > 0 && (
+                              <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
+                                <label style={{ fontSize: "12px", fontWeight: 600 }}>Color</label>
+                                <select
+                                  value={selectedOptions[id]?.color || ""}
+                                  onChange={(event) =>
+                                    handleOptionChange(id, "color", event.target.value)
+                                  }
+                                  onClick={(event) => event.stopPropagation()}
+                                  style={{
+                                    width: "100%",
+                                    height: "36px",
+                                    padding: "0 10px",
+                                    border: "1px solid #d0d5dd",
+                                    borderRadius: "5px",
+                                    background: "#fff",
+                                    color: "#172033",
+                                    fontSize: "12px",
+                                  }}
+                                >
+                                  <option value="">Select Color</option>
+                                  {getColors(product).map((color) => (
+                                    <option key={color} value={color}>{color}</option>
+                                  ))}
+                                </select>
+                              </div>
+                            )}
+
+                            {getSizes(product).length > 0 && (
+                              <div style={{ display: "flex", flexDirection: "column", gap: "5px" }}>
+                                <label style={{ fontSize: "12px", fontWeight: 600 }}>Size</label>
+                                <select
+                                  value={selectedOptions[id]?.size || ""}
+                                  onChange={(event) =>
+                                    handleOptionChange(id, "size", event.target.value)
+                                  }
+                                  onClick={(event) => event.stopPropagation()}
+                                  style={{
+                                    width: "100%",
+                                    height: "36px",
+                                    padding: "0 10px",
+                                    border: "1px solid #d0d5dd",
+                                    borderRadius: "5px",
+                                    background: "#fff",
+                                    color: "#172033",
+                                    fontSize: "12px",
+                                  }}
+                                >
+                                  <option value="">Select Size</option>
+                                  {getSizes(product).map((size) => (
+                                    <option key={size} value={size}>{size}</option>
+                                  ))}
+                                </select>
+                              </div>
+                            )}
+                          </div>
+                        )}
+
                         {/* PRICE */}
 
                         <div className="accessories-price-row">
@@ -1048,6 +1203,71 @@ function Accessories() {
                 {quickViewProduct.description ||
                   "Discover this beautiful accessory from the TrendAura collection. Perfect for completing your everyday and special occasion looks."}
               </p>
+
+              {/* MODAL COLOR / SIZE OPTIONS */}
+
+              {(getColors(quickViewProduct).length > 0 ||
+                getSizes(quickViewProduct).length > 0) && (
+                <div
+                  className="accessories-modal-options"
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    gap: "10px",
+                    margin: "16px 0",
+                  }}
+                >
+                  {getColors(quickViewProduct).length > 0 && (
+                    <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                      <label style={{ fontSize: "13px", fontWeight: 600 }}>Color</label>
+                      <select
+                        value={selectedOptions[getId(quickViewProduct)]?.color || ""}
+                        onChange={(event) =>
+                          handleOptionChange(getId(quickViewProduct), "color", event.target.value)
+                        }
+                        style={{
+                          width: "100%",
+                          minHeight: "40px",
+                          padding: "0 12px",
+                          border: "1px solid #d0d5dd",
+                          borderRadius: "6px",
+                          background: "#fff",
+                        }}
+                      >
+                        <option value="">Select Color</option>
+                        {getColors(quickViewProduct).map((color) => (
+                          <option key={color} value={color}>{color}</option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+
+                  {getSizes(quickViewProduct).length > 0 && (
+                    <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                      <label style={{ fontSize: "13px", fontWeight: 600 }}>Size</label>
+                      <select
+                        value={selectedOptions[getId(quickViewProduct)]?.size || ""}
+                        onChange={(event) =>
+                          handleOptionChange(getId(quickViewProduct), "size", event.target.value)
+                        }
+                        style={{
+                          width: "100%",
+                          minHeight: "40px",
+                          padding: "0 12px",
+                          border: "1px solid #d0d5dd",
+                          borderRadius: "6px",
+                          background: "#fff",
+                        }}
+                      >
+                        <option value="">Select Size</option>
+                        {getSizes(quickViewProduct).map((size) => (
+                          <option key={size} value={size}>{size}</option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className="accessories-modal-price">
 

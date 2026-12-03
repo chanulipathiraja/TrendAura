@@ -454,16 +454,84 @@ function Returns() {
      RETURN CHECK
   ========================================= */
 
-  const alreadyReturned = (order, item) => {
-    const itemKey = getItemKey(item);
+  const alreadyReturned = (order, item, returnList = returns) => {
+    const orderId = String(order?.id ?? order?.orderId ?? "").trim();
 
-    return returns.some(
-      (returnItem) =>
-        String(returnItem.orderId) ===
-          String(order.id) &&
-        String(returnItem.itemKey) ===
-          String(itemKey)
-    );
+    const itemKey = String(getItemKey(item) ?? "").trim();
+    const productId = String(
+      item?.productId ??
+      item?.product_id ??
+      item?.id ??
+      item?.product?.id ??
+      ""
+    ).trim();
+
+    const productName = String(getProductName(item) || "")
+      .trim()
+      .toLowerCase();
+
+    const itemColor = String(item?.color ?? "").trim().toLowerCase();
+    const itemSize = String(item?.size ?? "").trim().toLowerCase();
+
+    return (Array.isArray(returnList) ? returnList : []).some((returnItem) => {
+      const savedOrderId = String(
+        returnItem?.orderId ??
+        returnItem?.order_id ??
+        returnItem?.order?.id ??
+        ""
+      ).trim();
+
+      if (!orderId || savedOrderId !== orderId) return false;
+
+      const savedItemKey = String(
+        returnItem?.itemKey ??
+        returnItem?.item_key ??
+        returnItem?.cartKey ??
+        ""
+      ).trim();
+
+      const savedProductId = String(
+        returnItem?.productId ??
+        returnItem?.product_id ??
+        returnItem?.product?.id ??
+        returnItem?.item?.productId ??
+        returnItem?.item?.product_id ??
+        returnItem?.item?.id ??
+        ""
+      ).trim();
+
+      const savedProductName = String(
+        returnItem?.productName ??
+        returnItem?.product_name ??
+        returnItem?.name ??
+        returnItem?.item?.name ??
+        ""
+      ).trim().toLowerCase();
+
+      const savedColor = String(
+        returnItem?.color ?? returnItem?.item?.color ?? ""
+      ).trim().toLowerCase();
+
+      const savedSize = String(
+        returnItem?.size ?? returnItem?.item?.size ?? ""
+      ).trim().toLowerCase();
+
+      // Prefer exact cart item key. If the admin-side record does not
+      // contain it, compare product ID/name together with its variants.
+      if (itemKey && savedItemKey && itemKey === savedItemKey) return true;
+
+      const sameVariant = itemColor === savedColor && itemSize === savedSize;
+      if (productId && savedProductId && productId === savedProductId && sameVariant) {
+        return true;
+      }
+
+      return Boolean(
+        productName &&
+        savedProductName &&
+        productName === savedProductName &&
+        sameVariant
+      );
+    });
   };
 
   /* =========================================
@@ -471,7 +539,26 @@ function Returns() {
   ========================================= */
 
   const handleReturn = (order, item) => {
-    if (alreadyReturned(order, item)) {
+    // Returns are allowed only after the order has been delivered.
+    // Processing, confirmed, and shipped orders cannot be returned yet.
+    if (String(order?.status || "").trim().toLowerCase() !== "delivered") {
+      alert("You can return this product only after the order has been delivered.");
+      return;
+    }
+
+    // Read localStorage again immediately before opening the request form.
+    // This prevents a stale React state from allowing a duplicate request
+    // after the admin has already created/updated a Pending return record.
+    let latestReturns = [];
+    try {
+      latestReturns = JSON.parse(localStorage.getItem("returns") || "[]");
+    } catch (error) {
+      console.error("Unable to read the latest return requests:", error);
+    }
+
+    if (alreadyReturned(order, item, latestReturns)) {
+      setReturns(latestReturns);
+      alert("A return request has already been submitted for this product.");
       return;
     }
 
@@ -542,8 +629,20 @@ function Returns() {
       createdAt: new Date().toISOString(),
     };
 
-    const savedReturns =
-      JSON.parse(localStorage.getItem("returns")) || [];
+    // Re-check once more before saving, in case another tab submitted it
+    // while the customer was entering the return reason.
+    let savedReturns = [];
+    try {
+      savedReturns = JSON.parse(localStorage.getItem("returns") || "[]");
+    } catch {
+      savedReturns = [];
+    }
+
+    if (alreadyReturned(order, item, savedReturns)) {
+      setReturns(savedReturns);
+      alert("A return request has already been submitted for this product.");
+      return;
+    }
 
     const updatedReturns = [
       ...savedReturns,
@@ -556,10 +655,112 @@ function Returns() {
     );
 
     setReturns(updatedReturns);
+    window.dispatchEvent(new Event("storage"));
 
     alert(
       `Return request submitted successfully!\n\nReturn ID: ${newReturn.id}`
     );
+  };
+
+  /* =========================================
+     CANCEL ORDER BEFORE PROCESSING
+  ========================================= */
+
+  const handleCancelOrder = (order) => {
+    const currentStatus = String(order?.status || "pending")
+      .trim()
+      .toLowerCase();
+
+    // Customers may cancel only while the order is Pending or Confirmed.
+    // Once Processing starts, cancellation is no longer available.
+    if (!["pending", "confirmed"].includes(currentStatus)) {
+      alert("This order can no longer be cancelled because processing has started.");
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Are you sure you want to cancel Order #${order.id}?`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      const savedOrders = JSON.parse(localStorage.getItem("orders") || "[]");
+
+      if (!Array.isArray(savedOrders)) {
+        throw new Error("Order data is invalid.");
+      }
+
+      let orderFound = false;
+
+      const updatedOrders = savedOrders.map((savedOrder) => {
+        const sameOrder =
+          String(savedOrder?.id ?? savedOrder?.orderId ?? "") ===
+          String(order?.id ?? order?.orderId ?? "");
+
+        if (!sameOrder) return savedOrder;
+
+        orderFound = true;
+
+        const savedStatus = String(savedOrder?.status || "pending")
+          .trim()
+          .toLowerCase();
+
+        // Re-check the latest saved status before writing, so an order
+        // already moved to Processing by the admin cannot be cancelled.
+        if (!["pending", "confirmed"].includes(savedStatus)) {
+          return savedOrder;
+        }
+
+        return {
+          ...savedOrder,
+          status: "cancelled",
+          cancellationReason: "Cancelled by customer",
+          cancelledAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
+      });
+
+      if (!orderFound) {
+        alert("Order not found. Please refresh the page and try again.");
+        return;
+      }
+
+      const updatedOrder = updatedOrders.find(
+        (savedOrder) =>
+          String(savedOrder?.id ?? savedOrder?.orderId ?? "") ===
+          String(order?.id ?? order?.orderId ?? "")
+      );
+
+      if (
+        !updatedOrder ||
+        String(updatedOrder.status).toLowerCase() !== "cancelled"
+      ) {
+        alert("This order can no longer be cancelled because processing has started.");
+        return;
+      }
+
+      localStorage.setItem("orders", JSON.stringify(updatedOrders));
+
+      const currentUser = JSON.parse(localStorage.getItem("user") || "null");
+      const userEmail = String(currentUser?.email || "").toLowerCase();
+
+      setOrders(
+        updatedOrders.filter((savedOrder) => {
+          const orderEmail = String(
+            savedOrder.email || savedOrder.customerEmail || ""
+          ).toLowerCase();
+
+          return !userEmail || !orderEmail || orderEmail === userEmail;
+        })
+      );
+
+      window.dispatchEvent(new Event("storage"));
+      alert(`Order #${order.id} has been cancelled successfully.`);
+    } catch (error) {
+      console.error("Cancel Order Error:", error);
+      alert("Unable to cancel this order. Please try again.");
+    }
   };
 
   /* =========================================
@@ -1032,6 +1233,30 @@ function Returns() {
                             View Order
                           </button>
 
+                          {["pending", "confirmed"].includes(
+                            String(order?.status || "pending").trim().toLowerCase()
+                          ) && (
+                            <button
+                              type="button"
+                              className="cancel-order-button"
+                              onClick={() => handleCancelOrder(order)}
+                              style={{
+                                background: "#fff",
+                                color: "#dc2626",
+                                border: "1px solid #dc2626",
+                                borderRadius: "6px",
+                                padding: "8px 12px",
+                                cursor: "pointer",
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "6px",
+                              }}
+                            >
+                              <FiXCircle />
+                              Cancel Order
+                            </button>
+                          )}
+
                         </div>
 
                       </div>
@@ -1151,49 +1376,26 @@ function Returns() {
                                   ).toLocaleString()}
                                 </strong>
 
-                                {/* RETURN ONLY FOR SHIPPED/DELIVERED */}
-                                {activeTab !==
-                                  "not-shipped" &&
-                                  status !==
-                                    "cancelled" &&
-                                  status !==
-                                    "canceled" && (
-                                    <div className="product-actions">
-
-                                      {returned ? (
-
-                                        <span className="returned">
-
-                                          <FiCheckCircle />
-
-                                          Return Requested
-
-                                        </span>
-
-                                      ) : (
-
-                                        <button
-                                          type="button"
-                                          className="return-button"
-                                          onClick={() =>
-                                            handleReturn(
-                                              order,
-                                              item
-                                            )
-                                          }
-                                        >
-
-                                          <FiRefreshCw />
-
-                                          Return or Replace
-                                          Item
-
-                                        </button>
-
-                                      )}
-
-                                    </div>
-                                  )}
+                                {/* RETURN ONLY AFTER ORDER IS DELIVERED */}
+                                {status === "delivered" && (
+                                  <div className="product-actions">
+                                    {returned ? (
+                                      <span className="returned">
+                                        <FiCheckCircle />
+                                        Return Requested
+                                      </span>
+                                    ) : (
+                                      <button
+                                        type="button"
+                                        className="return-button"
+                                        onClick={() => handleReturn(order, item)}
+                                      >
+                                        <FiRefreshCw />
+                                        Return or Replace Item
+                                      </button>
+                                    )}
+                                  </div>
+                                )}
 
                               </div>
 
