@@ -1019,347 +1019,189 @@ function Checkout() {
 
 
 
-  const handlePlaceOrder = async () => {
+  
+const handlePlaceOrder = async () => {
+  if (!cart.length) {
+    Swal.fire({
+      icon: "warning",
+      title: "Cart is Empty",
+      text: "Please add products before placing an order.",
+      confirmButtonColor: "#0d2344",
+    });
+    navigate("/cart");
+    return;
+  }
 
-    if (!cart.length) {
+  if (!validatePayment()) return;
 
-      Swal.fire({
+  const token = localStorage.getItem("token");
 
-        icon: "warning",
+  if (!token) {
+    Swal.fire({
+      icon: "warning",
+      title: "Login Required",
+      text: "Please login before placing your order.",
+      confirmButtonColor: "#0d2344",
+    });
+    return;
+  }
 
-        title: "Cart is Empty",
+  setLoading(true);
 
-        text: "Please add products before placing an order.",
+  try {
+    // Send product IDs and quantities to backend.
+    // Backend checks the real database prices and stock.
+    const orderItems = cart.map((item) => ({
+      product_id: Number(
+        item.product_id ?? item.productId ?? item.id
+      ),
+      quantity: Number(item.quantity) || 1,
+    }));
 
-        confirmButtonColor: "#0d2344",
-
-      });
-
-
-
-      navigate("/cart");
-
-      return;
-
+    if (orderItems.some(
+      (item) =>
+        !Number.isInteger(item.product_id) ||
+        item.product_id <= 0
+    )) {
+      throw new Error(
+        "A product ID is missing from your cart. Please remove that item and add it again."
+      );
     }
 
+    const response = await fetch(
+      "http://localhost:5000/api/orders",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          items: orderItems,
+        }),
+      }
+    );
 
+    const result = await response.json();
 
-    if (!validatePayment()) {
-
-      return;
-
+    if (!response.ok || !result.success) {
+      throw new Error(
+        result.message || "Unable to place your order."
+      );
     }
 
+    const savedUser = JSON.parse(
+      localStorage.getItem("user") || "null"
+    );
+
+    const order = result.order;
+    const orderId = order.order_id;
+
+    // Keep local order data for the existing OrderSuccess page.
+    const newOrder = {
+      id: orderId,
+      order_id: orderId,
+
+      customerName:
+        savedUser?.name ||
+        [
+          savedUser?.firstName,
+          savedUser?.lastName,
+        ].filter(Boolean).join(" ") ||
+        "TrendAura Customer",
+
+      email: savedUser?.email || "",
+      phone: savedUser?.phone || savedUser?.phoneNumber || "",
+      address: savedUser?.address || "No address provided",
+      district: savedUser?.district || "",
+      postalCode: savedUser?.postalCode || "",
+
+      items: cart.map((item) => ({
+        id: item.product_id ?? item.productId ?? item.id,
+        product_id: item.product_id ?? item.productId ?? item.id,
+        name: item.name || item.title || "Product",
+        image: item.image || item.imageUrl || "",
+        price: Number(item.price) || 0,
+        quantity: Number(item.quantity) || 1,
+        color: item.color || "",
+        size: item.size || "",
+        category: item.category || "",
+      })),
+
+      subtotal: Number(order.total_amount),
+      discount: 0,
+      shipping: 0,
+      total: Number(order.total_amount),
+      paymentMethod:
+        paymentMethod === "card"
+          ? "Credit / Debit Card"
+          : "Cash on Delivery",
+      status: order.status || "Pending",
+      date: new Date().toLocaleString(),
+      createdAt: new Date().toISOString(),
+    };
+
+    const existingOrders = JSON.parse(
+      localStorage.getItem("orders") || "[]"
+    );
+
+    localStorage.setItem(
+      "orders",
+      JSON.stringify([...existingOrders, newOrder])
+    );
+
+    localStorage.setItem(
+      "lastOrder",
+      JSON.stringify(newOrder)
+    );
+
+    // Clear only the items that were checked out.
+    const fullAccountCart = JSON.parse(
+      localStorage.getItem(cartStorageKey) || "[]"
+    );
+
+    const orderedKeys = new Set(
+      cart.map((item) => getItemKey(item))
+    );
+
+    const remainingCart = Array.isArray(fullAccountCart)
+      ? fullAccountCart.filter(
+          (item) => !orderedKeys.has(getItemKey(item))
+        )
+      : [];
+
+    localStorage.setItem(
+      cartStorageKey,
+      JSON.stringify(remainingCart)
+    );
+
+    localStorage.removeItem("checkoutItems");
+    window.dispatchEvent(new Event("cartUpdated"));
+    setCart([]);
+
+    await Swal.fire({
+      icon: "success",
+      title: "Order Placed!",
+      text: "Your order has been saved successfully.",
+      confirmButtonColor: "#0d2344",
+    });
+
+    navigate(`/order-success/${orderId}`);
+
+  } catch (error) {
+    console.error("Order Error:", error);
+
+    Swal.fire({
+      icon: "error",
+      title: "Order Failed",
+      text: error.message || "Something went wrong while placing your order.",
+      confirmButtonColor: "#0d2344",
+    });
 
+    setLoading(false);
+  }
+};
 
-    setLoading(true);
-
-
-
-    try {
-
-      const savedUser = JSON.parse(
-
-        localStorage.getItem("user") || "null"
-
-      );
-
-
-
-      const orderId =
-
-        "ORD-" +
-
-        Date.now();
-
-
-
-      const newOrder = {
-
-        id: orderId,
-
-
-
-        customerName:
-
-          savedUser?.name ||
-
-          [
-
-            savedUser?.firstName,
-
-            savedUser?.lastName,
-
-          ]
-
-            .filter(Boolean)
-
-            .join(" ") ||
-
-          "TrendAura Customer",
-
-
-
-        email:
-
-          savedUser?.email || "",
-
-
-
-        phone:
-
-          savedUser?.phone ||
-
-          savedUser?.phoneNumber ||
-
-          "",
-
-
-
-        address:
-
-          savedUser?.address ||
-
-          "No address provided",
-
-
-
-        district:
-
-          savedUser?.district || "",
-
-
-
-        postalCode:
-
-          savedUser?.postalCode || "",
-
-
-
-        items: cart.map((item) => ({
-
-          id: item.id,
-
-          cartKey: item.cartKey,
-
-          name:
-
-            item.name ||
-
-            item.title ||
-
-            "Product",
-
-          image:
-
-            item.image ||
-
-            item.imageUrl ||
-
-            "",
-
-          price:
-
-            Number(item.price) || 0,
-
-          quantity:
-
-            Number(item.quantity) || 1,
-
-          color:
-
-            item.color || "",
-
-          size:
-
-            item.size || "",
-
-          category:
-
-            item.category || "",
-
-        })),
-
-
-
-        subtotal,
-
-
-
-        discount,
-
-
-
-        shipping,
-
-
-
-        total: orderTotal,
-
-
-
-        coupon:
-
-          couponApplied
-
-            ? coupon
-
-            : null,
-
-
-
-        couponDiscount:
-
-          couponApplied &&
-
-          COUPONS[coupon]
-
-            ? COUPONS[coupon].discount
-
-            : 0,
-
-
-
-        paymentMethod:
-
-          paymentMethod === "card"
-
-            ? "Credit / Debit Card"
-
-            : "Cash on Delivery",
-
-
-
-        status: "Pending",
-
-
-
-        date:
-
-          new Date().toLocaleString(),
-
-
-
-        createdAt:
-
-          new Date().toISOString(),
-
-      };
-
-
-
-      /* ================================================
-
-         SAVE ORDERS
-
-      ================================================ */
-
-
-
-      const existingOrders =
-
-        JSON.parse(
-
-          localStorage.getItem("orders") ||
-
-            "[]"
-
-        );
-
-
-
-      localStorage.setItem(
-
-        "orders",
-
-        JSON.stringify([
-
-          ...existingOrders,
-
-          newOrder,
-
-        ])
-
-      );
-
-
-
-      localStorage.setItem(
-
-        "lastOrder",
-
-        JSON.stringify(newOrder)
-
-      );
-
-
-
-      /* ================================================
-
-         CLEAR CART
-
-      ================================================ */
-
-
-
-      const fullAccountCart = JSON.parse(localStorage.getItem(cartStorageKey) || "[]");
-      const orderedKeys = new Set(cart.map((item) => getItemKey(item)));
-      const remainingCart = Array.isArray(fullAccountCart)
-        ? fullAccountCart.filter((item) => !orderedKeys.has(getItemKey(item)))
-        : [];
-      localStorage.setItem(cartStorageKey, JSON.stringify(remainingCart));
-      localStorage.removeItem("checkoutItems");
-      window.dispatchEvent(new Event("cartUpdated"));
-      setCart([]);
-
-
-
-      await new Promise((resolve) =>
-
-        setTimeout(resolve, 700)
-
-      );
-
-
-
-      navigate(
-
-        `/order-success/${orderId}`
-
-      );
-
-    } catch (error) {
-
-      console.error(
-
-        "Order Error:",
-
-        error
-
-      );
-
-
-
-      Swal.fire({
-
-        icon: "error",
-
-        title: "Order Failed",
-
-        text: "Something went wrong while placing your order.",
-
-        confirmButtonColor: "#0d2344",
-
-      });
-
-
-
-      setLoading(false);
-
-    }
-
-  };
 
 
 

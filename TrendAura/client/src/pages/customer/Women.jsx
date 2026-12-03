@@ -494,21 +494,25 @@ function Women() {
         matchesProductSearch(product, searchQuery)
       );
 
+      // Use the same effective price shown on the product cards.
+      // Ignore empty, zero, or invalid discount prices.
+      const getSortablePrice = (product) => {
+        const regularPrice = Number(product.price) || 0;
+        const discountPrice = Number(product.discount_price);
+
+        return (
+          discountPrice > 0 && discountPrice < regularPrice
+            ? discountPrice
+            : regularPrice
+        );
+      };
+
       if (
         sortBy === "price-low"
       ) {
         return list.sort(
           (a, b) =>
-            Number(
-              a.discount_price ??
-                a.price ??
-                0
-            ) -
-            Number(
-              b.discount_price ??
-                b.price ??
-                0
-            )
+            getSortablePrice(a) - getSortablePrice(b)
         );
       }
 
@@ -517,16 +521,7 @@ function Women() {
       ) {
         return list.sort(
           (a, b) =>
-            Number(
-              b.discount_price ??
-                b.price ??
-                0
-            ) -
-            Number(
-              a.discount_price ??
-                a.price ??
-                0
-            )
+            getSortablePrice(b) - getSortablePrice(a)
         );
       }
 

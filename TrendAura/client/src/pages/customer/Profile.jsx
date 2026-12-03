@@ -85,16 +85,16 @@ function Profile() {
           postalCode: mysqlUser.postalCode || "",
         });
 
-        // Orders remain in localStorage for now
+        // Keep existing orders in localStorage (original project flow).
         const savedOrders =
-          JSON.parse(localStorage.getItem("orders")) || [];
+          JSON.parse(localStorage.getItem("orders") || "[]");
 
         const customerOrders = savedOrders.filter((order) => {
           if (!mysqlUser.email) return true;
 
           return (
-            order.email === mysqlUser.email ||
-            order.customerEmail === mysqlUser.email
+            String(order.email || order.customerEmail || "").toLowerCase() ===
+            String(mysqlUser.email || "").toLowerCase()
           );
         });
 
@@ -121,19 +121,8 @@ function Profile() {
           navigate("/login");
         }
 
-        const savedOrders =
-          JSON.parse(localStorage.getItem("orders")) || [];
-
-        const customerOrders = savedOrders.filter((order) => {
-          if (!savedUser.email) return true;
-
-          return (
-            order.email === savedUser.email ||
-            order.customerEmail === savedUser.email
-          );
-        });
-
-        setOrders(customerOrders.reverse());
+        // Do not display stale localStorage orders when the API fails.
+        setOrders([]);
       }
     };
 
@@ -573,6 +562,15 @@ function Profile() {
                   View and track your recent orders.
                 </p>
 
+                <Link
+                  to="/returns"
+                  className="shop-now-btn"
+                  style={{ display: "inline-flex", marginTop: "10px" }}
+                >
+                  View All Orders
+                  <FiChevronRight />
+                </Link>
+
               </div>
 
               <div className="orders-count">
@@ -619,7 +617,12 @@ function Profile() {
 
                   <div
                     className="order-item"
-                    key={order.id || index}
+                    key={order.order_id || order.id || index}
+                    style={{
+                      textDecoration: "none",
+                      color: "inherit",
+                      cursor: "pointer",
+                    }}
                   >
 
                     {/* ORDER ICON */}
@@ -638,7 +641,7 @@ function Profile() {
                         <div>
 
                           <h3>
-                            {order.id || "Order"}
+                            {order.order_id || order.id || "Order"}
                           </h3>
 
                           <span>
@@ -699,7 +702,7 @@ function Profile() {
                           </span>
 
                           <strong>
-                            {formatPrice(order.total)}
+                            {formatPrice(order.total ?? order.total_amount)}
                           </strong>
 
                         </div>
@@ -708,6 +711,14 @@ function Profile() {
 
                     </div>
 
+                    <Link
+                      to={`/returns?orderId=${order.order_id || order.id}`}
+                      className="shop-now-btn"
+                      style={{ marginLeft: "12px", whiteSpace: "nowrap" }}
+                    >
+                      Return
+                      <FiChevronRight />
+                    </Link>
                   </div>
 
                 ))}
