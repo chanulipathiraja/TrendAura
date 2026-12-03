@@ -2,56 +2,8 @@ import React, { useEffect, useState } from "react";
 import "./Dashboard.css";
 
 
-// =====================================================
-// PRODUCT IMAGE URL
-// Cart / wishlist localStorage may store only the image filename.
-// Backend static files are served from http://localhost:5000/uploads.
-// =====================================================
-
-const getDashboardImageUrl = (image) => {
-  if (!image || typeof image !== "string") return "";
-
-  const value = image.trim().replace(/\\/g, "/");
-  if (!value) return "";
-
-  // Keep complete URLs and inline image sources unchanged.
-  if (/^(https?:\/\/|data:image\/|blob:)/i.test(value)) {
-    return value;
-  }
-
-  // Frontend public-folder image paths.
-  if (value.startsWith("/images/") || value.startsWith("/assets/")) {
-    return value;
-  }
-
-  const backendUrl = "http://localhost:5000";
-
-  // Already stored as an uploads path.
-  if (value.startsWith("/uploads/")) {
-    return `${backendUrl}${value}`;
-  }
-
-  if (value.startsWith("uploads/")) {
-    return `${backendUrl}/${value}`;
-  }
-
-  if (value.startsWith("products/")) {
-    return `${backendUrl}/uploads/${value}`;
-  }
-
-  // Product records currently store only a filename, e.g. 1795194660483-647157.jpg.
-  if (!value.includes("/")) {
-    return `${backendUrl}/uploads/products/${encodeURIComponent(value)}`;
-  }
-
-  // Other relative frontend paths.
-  return `/${value.replace(/^\/+/, "")}`;
-};
-
-
 const Dashboard = () => {
   const [users, setUsers] = useState([]);
-  const [wishlist, setWishlist] = useState([]);
   const [orders, setOrders] = useState([]);
   const [dashboardProducts, setDashboardProducts] = useState([]);
   const [productsLoadError, setProductsLoadError] = useState(false);
@@ -280,27 +232,11 @@ const Dashboard = () => {
       setUsers(Array.isArray(localUsers) ? localUsers : []);
     }
 
-    const savedWishlist = JSON.parse(localStorage.getItem("wishlist") || "[]");
     const savedOrders = JSON.parse(localStorage.getItem("orders") || "[]");
 
-    setWishlist(Array.isArray(savedWishlist) ? savedWishlist : []);
     setOrders(Array.isArray(savedOrders) ? savedOrders : []);
   };
 
-  // =====================================================
-  // CLEAR WISHLIST
-  // =====================================================
-
-  const clearWishlist = () => {
-    if (
-      window.confirm(
-        "Are you sure you want to clear wishlist?"
-      )
-    ) {
-      localStorage.removeItem("wishlist");
-      setWishlist([]);
-    }
-  };
 
   // =====================================================
   // TOTAL SALES
@@ -542,7 +478,14 @@ const Dashboard = () => {
           const sku = product.product_id || product.id || product.sku || "-";
           const category = product.category_name || product.categoryName || product.category || product.category_title || product.categoryTitle || (product.category_id ? `Category ${product.category_id}` : "Uncategorized");
           const stock = product.dashboardStock;
-          const status = stock <= 0 ? "Out of stock" : stock <= lowStockThreshold ? "Low stock" : "In stock";
+          const isOutOfStock =
+            stock <= 0 ||
+            String(product.status || "").trim().toLowerCase() === "inactive";
+          const status = isOutOfStock
+            ? "Out of stock"
+            : stock <= lowStockThreshold
+              ? "Low stock"
+              : "In stock";
           return `<tr>
             <td>${escapeHtml(sku)}</td>
             <td>${escapeHtml(name)}</td>
@@ -573,12 +516,42 @@ const Dashboard = () => {
             product.category_title ||
             product.categoryTitle ||
             "Uncategorized";
-          const price = Number(product.discount_price ?? product.price ?? 0);
+          // Product API versions may expose the selling price under different
+          // field names. Prefer a positive discounted/selling price, then the
+          // regular/original price so the report does not incorrectly show Rs. 0.
+          const priceCandidates = [
+            product.discount_price,
+            product.discountPrice,
+            product.sale_price,
+            product.salePrice,
+            product.selling_price,
+            product.sellingPrice,
+            product.final_price,
+            product.finalPrice,
+            product.price,
+            product.product_price,
+            product.productPrice,
+            product.unit_price,
+            product.unitPrice,
+            product.regular_price,
+            product.regularPrice,
+            product.original_price,
+            product.originalPrice,
+            product.base_price,
+            product.basePrice,
+            product.pricing?.discount_price,
+            product.pricing?.selling_price,
+            product.pricing?.price,
+          ];
+          const parsedPrices = priceCandidates
+            .map((value) => Number(value))
+            .filter((value) => Number.isFinite(value) && value > 0);
+          const price = parsedPrices.length ? parsedPrices[0] : 0;
           return `<tr>
             <td>${escapeHtml(productId)}</td>
             <td>${escapeHtml(name)}</td>
             <td>${escapeHtml(category)}</td>
-            <td class="number">0</td>
+            <td class="number">${escapeHtml(product.dashboardStock ?? 0)}</td>
             <td class="number">Rs. ${Number.isFinite(price) ? price.toLocaleString("en-LK") : "0"}</td>
             <td><strong style="color:#b91c1c">OUT OF STOCK</strong></td>
           </tr>`;
@@ -612,7 +585,10 @@ const Dashboard = () => {
       if (!groups[category]) groups[category] = { category, products: 0, totalStock: 0, outOfStock: 0, lowStock: 0 };
       groups[category].products += 1;
       groups[category].totalStock += product.dashboardStock;
-      if (product.dashboardStock <= 0) groups[category].outOfStock += 1;
+      const isOutOfStock =
+        product.dashboardStock <= 0 ||
+        String(product.status || "").trim().toLowerCase() === "inactive";
+      if (isOutOfStock) groups[category].outOfStock += 1;
       else if (product.dashboardStock <= lowStockThreshold) groups[category].lowStock += 1;
       return groups;
     }, {});
@@ -703,9 +679,18 @@ const Dashboard = () => {
   const stockProducts = dashboardProducts
     .map((product) => ({ ...product, dashboardStock: getProductStock(product) }))
     .filter((product) => product.dashboardStock !== null);
-  const outOfStockProducts = stockProducts.filter((product) => product.dashboardStock <= 0);
+  // Keep Dashboard inventory status consistent with Admin > Products:
+  // inactive products and products with zero stock are Out of Stock.
+  const isDashboardOutOfStock = (product) =>
+    product.dashboardStock <= 0 ||
+    String(product.status || "").trim().toLowerCase() === "inactive";
+
+  const outOfStockProducts = stockProducts.filter(isDashboardOutOfStock);
   const lowStockProducts = stockProducts.filter(
-    (product) => product.dashboardStock > 0 && product.dashboardStock <= lowStockThreshold
+    (product) =>
+      !isDashboardOutOfStock(product) &&
+      product.dashboardStock > 0 &&
+      product.dashboardStock <= lowStockThreshold
   );
   const stockAlertProducts = [...outOfStockProducts, ...lowStockProducts]
     .sort((a, b) => a.dashboardStock - b.dashboardStock);
@@ -775,29 +760,6 @@ const Dashboard = () => {
 
             <h2>
               {users.length}
-            </h2>
-
-          </div>
-
-        </div>
-
-
-        {/* WISHLIST */}
-
-        <div className="stat-card">
-
-          <div className="stat-icon">
-            ❤️
-          </div>
-
-          <div>
-
-            <span>
-              Wishlist Items
-            </span>
-
-            <h2>
-              {wishlist.length}
             </h2>
 
           </div>
@@ -1070,131 +1032,6 @@ const Dashboard = () => {
 
       </div>
 
-
-      {/* =================================================
-          WISHLIST PREVIEW
-      ================================================= */}
-
-      <div className="admin-panel full-panel">
-
-        <div className="panel-header">
-
-          <div>
-
-            <h2>
-              Wishlist
-            </h2>
-
-            <span>
-              {wishlist.length} items
-            </span>
-
-          </div>
-
-          {wishlist.length > 0 && (
-
-            <button
-              className="danger-btn"
-              onClick={clearWishlist}
-            >
-              Clear Wishlist
-            </button>
-
-          )}
-
-        </div>
-
-
-        {wishlist.length === 0 ? (
-
-          <div className="empty-large">
-
-            <div>
-              ❤️
-            </div>
-
-            <h3>
-              Wishlist is Empty
-            </h3>
-
-          </div>
-
-        ) : (
-
-          <div className="admin-product-list">
-
-            {wishlist
-              .slice(0, 5)
-              .map((item, index) => {
-
-                const product =
-                  typeof item ===
-                  "object"
-                    ? item
-                    : null;
-
-                return (
-
-                  <div
-                    className="admin-product-row"
-                    key={index}
-                  >
-
-                    {product?.image && (
-
-                      <img
-                        src={getDashboardImageUrl(product.image)}
-                        alt={
-                          product.name ||
-                          "Product"
-                        }
-                      />
-
-                    )}
-
-
-                    <div className="product-data">
-
-                      <span>
-                        {product?.category ||
-                          "Product"}
-                      </span>
-
-                      <h3>
-
-                        {product?.name ||
-                          `Product ID: ${item}`}
-
-                      </h3>
-
-
-                      {product?.price && (
-
-                        <strong>
-
-                          Rs.{" "}
-
-                          {Number(
-                            product.price
-                          ).toLocaleString()}
-
-                        </strong>
-
-                      )}
-
-                    </div>
-
-                  </div>
-
-                );
-
-              })}
-
-          </div>
-
-        )}
-
-      </div>
 
     </div>
   );

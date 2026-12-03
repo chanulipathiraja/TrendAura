@@ -1,13 +1,25 @@
-
 const express = require("express");
 const router = express.Router();
 
 const orderController = require("../controllers/orderController");
+const { verifyToken } = require("../middleware/authMiddleware");
 
-// Customer checkout
-router.post("/", orderController.createOrder);
+router.post("/", verifyToken, orderController.createOrder);
 
-// Admin - get all orders
-router.get("/", orderController.getAllOrders);
+router.get("/", verifyToken, orderController.getMyOrders);
+
+router.get("/:id", verifyToken, orderController.getOrderById);
+
+router.patch(
+  "/:id/cancel",
+  verifyToken,
+  orderController.cancelMyOrder
+);
+
+router.delete(
+  "/:id",
+  verifyToken,
+  orderController.hideMyOrder
+);
 
 module.exports = router;

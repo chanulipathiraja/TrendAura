@@ -287,11 +287,8 @@ function Products() {
       product.status || "active"
     ).toLowerCase();
 
-    if (dbStatus === "inactive") {
-      return "inactive";
-    }
-
-    if (stock <= 0) {
+    // Show inactive products as Out of Stock in the admin UI.
+    if (dbStatus === "inactive" || stock <= 0) {
       return "out";
     }
 
@@ -502,7 +499,7 @@ function Products() {
   const outOfStockProducts =
     products.filter(
       (product) =>
-        getStock(product) <= 0
+        getStatus(product) === "out"
     ).length;
 
   // =====================================================
@@ -1411,10 +1408,9 @@ function Products() {
                   </span>
 
                   <strong>
-                    {String(
-                      selectedProduct.status ||
-                        "active"
-                    ).toUpperCase()}
+                    {getStatus(selectedProduct) === "out"
+                      ? "OUT OF STOCK"
+                      : "ACTIVE"}
                   </strong>
 
                 </div>
