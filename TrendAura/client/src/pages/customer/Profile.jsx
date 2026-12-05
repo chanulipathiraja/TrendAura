@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
@@ -81,8 +82,11 @@ function Profile() {
           lastName: mysqlUser.lastName || "",
           phone: mysqlUser.phone || "",
           address: mysqlUser.address || "",
-          district: mysqlUser.district || "",
-          postalCode: mysqlUser.postalCode || "",
+
+          // Database uses city, UI displays District
+          district: mysqlUser.city || mysqlUser.district || "",
+
+          postalCode: mysqlUser.postalCode ?? mysqlUser.postal_code ?? "",
         });
 
         // Keep existing orders in localStorage (original project flow).
@@ -114,8 +118,11 @@ function Profile() {
             lastName: savedUser.lastName || "",
             phone: savedUser.phone || savedUser.phoneNumber || "",
             address: savedUser.address || "",
-            district: savedUser.district || "",
-            postalCode: savedUser.postalCode || "",
+
+            // Database city value is displayed as District
+            district: savedUser.city || savedUser.district || "",
+
+            postalCode: savedUser.postalCode ?? savedUser.postal_code ?? "",
           });
         } else {
           navigate("/login");
@@ -147,75 +154,76 @@ function Profile() {
   ========================================= */
 
   const handleSave = async () => {
-  try {
-    const token = localStorage.getItem("token");
+    try {
+      const token = localStorage.getItem("token");
 
-    if (!token) {
-      navigate("/login");
-      return;
-    }
-
-    const response = await fetch(
-      "http://localhost:5000/api/auth/profile",
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
-          firstName: formData.firstName,
-          lastName: formData.lastName,
-          phone: formData.phone,
-          address: formData.address,
-
-          // React UI = district
-          // MySQL DB = city
-          city: formData.district,
-
-          postalCode: formData.postalCode,
-        }),
+      if (!token) {
+        navigate("/login");
+        return;
       }
-    );
 
-    const data = await response.json();
+      const response = await fetch(
+        "http://localhost:5000/api/auth/profile",
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            firstName: formData.firstName,
+            lastName: formData.lastName,
+            phone: formData.phone,
+            address: formData.address,
 
-    console.log("UPDATE PROFILE RESPONSE:", data);
+            // React UI = district
+            // MySQL DB = city
+            city: formData.district,
 
-    if (!response.ok || !data.success) {
-      alert(data.message || "Profile update failed.");
-      return;
+            postalCode: formData.postalCode,
+          }),
+        }
+      );
+
+      const data = await response.json();
+
+      console.log("UPDATE PROFILE RESPONSE:", data);
+
+      if (!response.ok || !data.success) {
+        alert(data.message || "Profile update failed.");
+        return;
+      }
+
+      // MySQL updated user
+      const updatedUser = data.user;
+
+      setUser(updatedUser);
+
+      // Update form with latest MySQL data
+      setFormData({
+        firstName: updatedUser.firstName || "",
+        lastName: updatedUser.lastName || "",
+        phone: updatedUser.phone || "",
+        address: updatedUser.address || "",
+        district: updatedUser.city || "",
+        postalCode: updatedUser.postalCode ?? updatedUser.postal_code ?? "",
+      });
+
+      // Sync localStorage
+      localStorage.setItem(
+        "user",
+        JSON.stringify(updatedUser)
+      );
+
+      setIsEditing(false);
+
+      alert("Profile updated successfully!");
+    } catch (error) {
+      console.error("Profile Update Error:", error);
+      alert("Unable to update profile.");
     }
+  };
 
-    // MySQL updated user
-    const updatedUser = data.user;
-
-    setUser(updatedUser);
-
-    // Update form with latest MySQL data
-    setFormData({
-      firstName: updatedUser.firstName || "",
-      lastName: updatedUser.lastName || "",
-      phone: updatedUser.phone || "",
-      address: updatedUser.address || "",
-      district: updatedUser.city || "",
-      postalCode: updatedUser.postalCode || "",
-    });
-
-    // Sync localStorage
-    localStorage.setItem(
-      "user",
-      JSON.stringify(updatedUser)
-    );
-
-    setIsEditing(false);
-
-    alert("Profile updated successfully!");
-  } catch (error) {
-    console.error("Profile Update Error:", error);
-    alert("Unable to update profile.");
-  }
-};
   /* =========================================
      LOGOUT
   ========================================= */

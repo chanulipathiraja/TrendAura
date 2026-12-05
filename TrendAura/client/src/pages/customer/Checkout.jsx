@@ -1077,8 +1077,9 @@ const handlePlaceOrder = async () => {
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          items: orderItems,
-        }),
+  items: orderItems,
+  couponCode: couponApplied ? coupon : null,
+}),
       }
     );
 
@@ -1128,10 +1129,11 @@ const handlePlaceOrder = async () => {
         category: item.category || "",
       })),
 
-      subtotal: Number(order.total_amount),
-      discount: 0,
-      shipping: 0,
-      total: Number(order.total_amount),
+      subtotal: Number(order.subtotal ?? order.total_amount),
+discount: Number(order.discount || 0),
+couponCode: order.coupon_code || null,
+shipping: 0,
+total: Number(order.total_amount),
       paymentMethod:
         paymentMethod === "card"
           ? "Credit / Debit Card"
